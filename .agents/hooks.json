@@ -1,0 +1,14 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "edit|write|run_command",
+      "description": "Enforce lane OWNS boundaries and NEVER guardrails (no npm install, no lockfile edits, no edits outside lane)."
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "edit|write",
+      "description": "Remind workers to run their lane done command and cite exact path + 1-based line numbers."
+    }
+  ]
+}
