@@ -32,12 +32,16 @@ const CARD_TYPE_LABELS: Record<FlashcardItem['cardType'], string> = {
 };
 
 const CARD_TYPE_BADGE: Record<FlashcardItem['cardType'], string> = {
-  statute: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  'short-form': 'bg-amber-50 text-amber-800 border-amber-200',
-  dika: 'bg-rose-50 text-rose-700 border-rose-200',
-  concept: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  statute:
+    'bg-indigo-500/12 text-indigo-800 dark:text-indigo-300 border-indigo-500/25',
+  'short-form':
+    'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25',
+  dika: 'bg-rose-500/12 text-rose-800 dark:text-rose-300 border-rose-500/25',
+  concept:
+    'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/25',
 };
 
+/** Muted, eye-friendly SM-2 rating controls for Light & Dark mode */
 const RATINGS: Array<{
   rating: ReviewRating;
   keyHint: string;
@@ -51,7 +55,7 @@ const RATINGS: Array<{
     label: 'ลืม / ทวนใหม่',
     sublabel: 'ทวนซ้ำทันที',
     buttonClass:
-      'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-200',
+      'bg-rose-500/10 hover:bg-rose-500/18 text-rose-800 dark:text-rose-200 border-rose-500/25',
   },
   {
     rating: 'hard',
@@ -59,7 +63,7 @@ const RATINGS: Array<{
     label: 'ยาก',
     sublabel: '1 วัน',
     buttonClass:
-      'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200',
+      'bg-amber-500/10 hover:bg-amber-500/18 text-amber-900 dark:text-amber-200 border-amber-500/25',
   },
   {
     rating: 'good',
@@ -67,7 +71,7 @@ const RATINGS: Array<{
     label: 'จำได้',
     sublabel: '1–6+ วัน',
     buttonClass:
-      'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200',
+      'bg-emerald-500/10 hover:bg-emerald-500/18 text-emerald-800 dark:text-emerald-200 border-emerald-500/25',
   },
   {
     rating: 'easy',
@@ -75,7 +79,7 @@ const RATINGS: Array<{
     label: 'ง่ายมาก',
     sublabel: '4+ วัน',
     buttonClass:
-      'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border-indigo-200',
+      'bg-blue-500/10 hover:bg-blue-500/18 text-blue-800 dark:text-blue-200 border-blue-500/25',
   },
 ];
 
@@ -213,7 +217,7 @@ export function FlashcardStudio({
   return (
     <div className="space-y-5">
       {/* Filter & Stats Header */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="surface-panel p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -228,10 +232,10 @@ export function FlashcardStudio({
               key={item.id}
               type="button"
               onClick={() => setTypeFilter(item.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+              className={`tnum px-3 py-1.5 rounded-[var(--r-tile)] text-xs font-medium border transition-colors cursor-pointer ${
                 typeFilter === item.id
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)] border-transparent'
+                  : 'bg-[var(--bg-tray)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]'
               }`}
             >
               {item.label}
@@ -244,10 +248,10 @@ export function FlashcardStudio({
             type="button"
             onClick={() => setDueOnly((prev) => !prev)}
             aria-pressed={dueOnly}
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`tnum inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[var(--r-tile)] text-xs font-semibold border transition-colors cursor-pointer ${
               dueOnly
-                ? 'bg-amber-500 text-white border-amber-500'
-                : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+                ? 'bg-amber-600 text-white border-amber-600'
+                : 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25 hover:opacity-90'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
@@ -258,11 +262,11 @@ export function FlashcardStudio({
 
       {/* Card Stage */}
       {!activeCard ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+        <div className="surface-card p-12 text-center space-y-3">
+          <div className="w-12 h-12 rounded-[var(--r-panel)] bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto">
             <Sparkles className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">
+          <h3 className="text-base font-bold text-[var(--text-primary)]">
             {dueOnly
               ? 'ยอดเยี่ยม! ทบทวน Flashcard ที่ถึงกำหนดครบหมดแล้ว'
               : 'ไม่พบ Flashcard ในหมวดหมู่ที่เลือก'}
@@ -271,7 +275,7 @@ export function FlashcardStudio({
             <button
               type="button"
               onClick={() => setDueOnly(false)}
-              className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 rounded-[var(--r-tile)] bg-[var(--signal-primary)] text-[var(--text-inverse)] text-xs font-medium hover:bg-[var(--signal-hover)] cursor-pointer"
             >
               ดู Flashcard ทั้งหมดในวิชานี้
             </button>
@@ -280,19 +284,19 @@ export function FlashcardStudio({
       ) : (
         <div className="max-w-3xl mx-auto space-y-4">
           {/* Counter & Card Meta */}
-          <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] px-1">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-                <Layers className="w-3.5 h-3.5" />
+              <span className="tnum inline-flex items-center gap-1 font-semibold text-[var(--text-primary)]">
+                <Layers className="w-3.5 h-3.5 text-[var(--signal-primary)]" />
                 ใบที่ {safeIndex + 1} / {filteredCards.length}
               </span>
               <span
-                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${CARD_TYPE_BADGE[activeCard.cardType]}`}
+                className={`px-2 py-0.5 rounded-[var(--r-sm)] text-[11px] font-semibold border ${CARD_TYPE_BADGE[activeCard.cardType]}`}
               >
                 {CARD_TYPE_LABELS[activeCard.cardType]}
               </span>
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="tnum text-[11px] text-[var(--text-muted)]">
               {activeProgress && activeProgress.lastReviewedAt > 0
                 ? `ทบทวนแล้ว ${activeProgress.repetitions} ครั้ง • ช่วงห่าง ${activeProgress.intervalDays} วัน • EF ${activeProgress.easeFactor.toFixed(2)}`
                 : 'การ์ดใหม่ (ยังไม่เคยทบทวน)'}
@@ -314,51 +318,51 @@ export function FlashcardStudio({
               aria-label={
                 isFlipped ? 'พลิกกลับด้านหน้า Flashcard' : 'พลิกดูคำตอบ Flashcard'
               }
-              className={`relative w-full min-h-[300px] sm:min-h-[340px] transition-transform duration-500 transform-style-3d cursor-pointer ${
+              className={`relative w-full min-h-[300px] sm:min-h-[340px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform-style-3d cursor-pointer ${
                 isFlipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front Side */}
-              <div className="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-10 flex flex-col justify-between">
+              <div className="absolute inset-0 backface-hidden surface-card p-6 sm:p-10 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     ด้านหน้า — คำถาม / หัวข้อ
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-[var(--text-muted)]">
                     คลิกหรือกด Space เพื่อเฉลย
                   </span>
                 </div>
 
                 <div className="my-auto py-4 text-center space-y-3">
-                  <p className="text-lg sm:text-2xl font-bold text-slate-900 leading-relaxed whitespace-pre-line">
+                  <p className="text-lg sm:text-2xl font-bold text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
                     {activeCard.front}
                   </p>
                   {activeCard.frontHint && (
-                    <p className="text-xs sm:text-sm text-indigo-700 bg-indigo-50 inline-block px-3 py-1 rounded-full border border-indigo-100">
+                    <p className="text-xs sm:text-sm text-[var(--signal-text)] bg-[var(--signal-subtle)] inline-block px-3 py-1 rounded-full">
                       คำใบ้: {activeCard.frontHint}
                     </p>
                   )}
                 </div>
 
-                <div className="text-center text-xs text-slate-400">
+                <div className="text-center text-xs text-[var(--text-muted)]">
                   แตะที่การ์ดเพื่อพลิกดูคำตอบ
                 </div>
               </div>
 
-              {/* Back Side */}
-              <div className="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl border border-slate-800 shadow-lg p-6 sm:p-10 flex flex-col justify-between overflow-y-auto">
+              {/* Back Side (Calm Charcoal / Elevated Paper contrast) */}
+              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-[var(--r-card)] bg-[var(--bg-tray)] dark:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-medium)] shadow-[var(--shadow-card)] p-6 sm:p-10 flex flex-col justify-between overflow-y-auto">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--signal-text)]">
                     ด้านหลัง — เฉลย / หลักกฎหมาย
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
                     <RotateCcw className="w-3 h-3" />
                     คลิกเพื่อพลิกกลับ
                   </span>
                 </div>
 
                 <div className="my-auto py-4 space-y-4">
-                  <p className="font-legal text-base sm:text-lg leading-relaxed text-slate-100 whitespace-pre-line">
+                  <p className="font-legal text-base sm:text-lg leading-[1.85] text-[var(--text-primary)] whitespace-pre-line">
                     {activeCard.back}
                   </p>
                   {activeCard.backHighlights &&
@@ -367,7 +371,7 @@ export function FlashcardStudio({
                         {activeCard.backHighlights.map((kw, idx) => (
                           <span
                             key={idx}
-                            className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-400/15 text-amber-200 border border-amber-400/30"
+                            className="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--signal-subtle)] text-[var(--signal-text)] border border-[var(--border-subtle)]"
                           >
                             {kw}
                           </span>
@@ -376,7 +380,7 @@ export function FlashcardStudio({
                     )}
                 </div>
 
-                <div className="text-center text-[11px] text-slate-400">
+                <div className="text-center text-[11px] text-[var(--text-muted)]">
                   ประเมินความจำด้านล่าง (หรือกดปุ่ม 1–4)
                 </div>
               </div>
@@ -388,7 +392,7 @@ export function FlashcardStudio({
             <button
               type="button"
               onClick={handlePrev}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-card)] border border-[var(--border-medium)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>ก่อนหน้า</span>
@@ -397,7 +401,7 @@ export function FlashcardStudio({
             <button
               type="button"
               onClick={() => setIsFlipped((prev) => !prev)}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-[var(--r-tile)] bg-[var(--signal-primary)] hover:bg-[var(--signal-hover)] text-[var(--text-inverse)] text-xs font-semibold cursor-pointer"
             >
               {isFlipped ? 'ซ่อนคำตอบ (Space)' : 'พลิกดูคำตอบ (Space)'}
             </button>
@@ -405,7 +409,7 @@ export function FlashcardStudio({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-card)] border border-[var(--border-medium)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] cursor-pointer"
             >
               <span>ถัดไป</span>
               <ChevronRight className="w-4 h-4" />
@@ -419,15 +423,15 @@ export function FlashcardStudio({
                   key={item.rating}
                   type="button"
                   onClick={() => handleRate(item.rating)}
-                  className={`p-3 rounded-2xl border text-center transition-all cursor-pointer ${item.buttonClass}`}
+                  className={`p-3 rounded-[var(--r-panel)] border text-center transition-colors cursor-pointer ${item.buttonClass}`}
                 >
                   <div className="flex items-center justify-center gap-1.5 text-xs font-bold">
-                    <kbd className="px-1.5 py-0.5 rounded bg-white/80 text-[10px] border border-current/20">
+                    <kbd className="tnum px-1.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-card)] text-[10px] border border-[var(--border-subtle)]">
                       {item.keyHint}
                     </kbd>
                     <span>{item.label}</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] opacity-80">
+                  <div className="tnum mt-0.5 text-[11px] opacity-80">
                     {item.sublabel}
                   </div>
                 </button>

@@ -2,24 +2,32 @@ import { useState, type ReactNode } from 'react';
 import {
   LayoutDashboard,
   Menu,
-  Scale,
   Search,
   Settings,
   Shield,
   Sparkles,
+  Target,
   X,
 } from 'lucide-react';
+import type { ThemeMode } from '../hooks/useTheme';
 import type { SubjectData, SubjectId, UserStudyState } from '../types/study';
 import { isCardDue } from '../utils/spacedRepetition';
+import { FocusToggle, ThemeToggle } from './MotionPrimitives';
 import { getSubjectIcon, getSubjectTheme } from './subjectTheme';
 
 interface LayoutProps {
   lawSubjects: SubjectData[];
   theorySubjects: SubjectData[];
+  globalView: 'dashboard' | 'po82-hub';
   selectedSubjectId: SubjectId | null;
   studyState: UserStudyState;
   hasGeminiKey: boolean;
+  theme: ThemeMode;
+  isFocusMode: boolean;
+  onToggleTheme: () => void;
+  onToggleFocusMode: () => void;
   onSelectDashboard: () => void;
+  onSelectPo82Hub: () => void;
   onSelectSubject: (subjectId: SubjectId) => void;
   onOpenSearch: () => void;
   onOpenSettings: () => void;
@@ -43,10 +51,16 @@ function countDueCards(subject: SubjectData, studyState: UserStudyState): number
 export function Layout({
   lawSubjects,
   theorySubjects,
+  globalView,
   selectedSubjectId,
   studyState,
   hasGeminiKey,
+  theme,
+  isFocusMode,
+  onToggleTheme,
+  onToggleFocusMode,
   onSelectDashboard,
+  onSelectPo82Hub,
   onSelectSubject,
   onOpenSearch,
   onOpenSettings,
@@ -55,8 +69,17 @@ export function Layout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const masteredSet = new Set(studyState.masteredIds);
 
+  const activeSubject = [...lawSubjects, ...theorySubjects].find(
+    (s) => s.id === selectedSubjectId,
+  );
+
   const handleNavDashboard = () => {
     onSelectDashboard();
+    setMobileMenuOpen(false);
+  };
+
+  const handleNavPo82Hub = () => {
+    onSelectPo82Hub();
     setMobileMenuOpen(false);
   };
 
@@ -66,19 +89,19 @@ export function Layout({
   };
 
   const renderSubjectGroup = (title: string, subjects: SubjectData[]) => (
-    <div className="space-y-1.5">
-      <div className="px-3 pt-2 pb-1 flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+    <div className="space-y-1">
+      <div className="px-2.5 pt-2 pb-1 flex items-center justify-between">
+        <span className="text-[11px] font-semibold text-[var(--text-muted)]">
           {title}
         </span>
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="tnum text-[11px] font-medium text-[var(--text-muted)]">
           {subjects.length} วิชา
         </span>
       </div>
-      <ul className="space-y-1">
+      <ul className="space-y-0.5">
         {subjects.map((subject) => {
           const isActive = selectedSubjectId === subject.id;
-          const theme = getSubjectTheme(subject);
+          const themeTokens = getSubjectTheme(subject);
           const Icon = getSubjectIcon(subject.id);
           const { mastered, total, percent } = computeSubjectMastery(
             subject,
@@ -92,31 +115,31 @@ export function Layout({
                 type="button"
                 onClick={() => handleNavSubject(subject.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center gap-2.5 group cursor-pointer ${
+                className={`w-full text-left px-2.5 py-2 rounded-[var(--r-tile)] border transition-colors flex items-center gap-2.5 group cursor-pointer ${
                   isActive
-                    ? `${theme.activeNav} shadow-xs font-medium`
-                    : 'border-transparent text-slate-700 hover:bg-slate-100/80 hover:text-slate-900'
+                    ? `${themeTokens.activeNav} font-medium`
+                    : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span
-                  className={`p-1.5 rounded-lg shrink-0 ${
+                  className={`p-1.5 rounded-[var(--r-sm)] shrink-0 border transition-colors ${
                     isActive
-                      ? `${theme.badgeBg} ${theme.iconText}`
-                      : 'bg-slate-100 text-slate-500 group-hover:bg-white'
+                      ? `${themeTokens.badgeBg} ${themeTokens.border} ${themeTokens.iconText}`
+                      : 'bg-[var(--bg-tray)] border-transparent text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-sm truncate">{subject.shortName}</span>
+                    <span className="text-[13px] truncate">{subject.shortName}</span>
                     <span
-                      className={`text-[11px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${
+                      className={`tnum text-[10px] px-1.5 py-0.5 rounded-full font-semibold shrink-0 ${
                         percent === 100
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : isActive
-                            ? `${theme.badgeBg} ${theme.badgeText}`
-                            : 'bg-slate-100 text-slate-600'
+                            ? 'bg-[var(--bg-card)] text-[var(--text-primary)]'
+                            : 'bg-[var(--bg-tray)] text-[var(--text-muted)]'
                       }`}
                       title={`จำตัวบทได้แล้ว ${mastered}/${total}`}
                     >
@@ -124,14 +147,14 @@ export function Layout({
                     </span>
                   </div>
                   <div className="mt-1 flex items-center gap-2">
-                    <div className="h-1 flex-1 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div className="h-1 flex-1 bg-[var(--bg-tray)] rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${theme.progressBar}`}
+                        className="h-full rounded-full transition-all duration-300 bg-[var(--signal-primary)]"
                         style={{ width: `${percent}%` }}
                       />
                     </div>
                     {dueCount > 0 && (
-                      <span className="text-[10px] text-amber-700 font-medium shrink-0">
+                      <span className="tnum text-[10px] text-amber-700 dark:text-amber-300 font-medium shrink-0">
                         {dueCount} การ์ด
                       </span>
                     )}
@@ -146,51 +169,51 @@ export function Layout({
   );
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200/80">
+    <div className="flex flex-col h-full bg-[var(--bg-card)] border-r border-[var(--border-subtle)]">
       {/* Brand Header */}
-      <div className="p-4 border-b border-slate-200/80">
+      <div className="p-4 border-b border-[var(--border-subtle)]">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleNavDashboard}
             className="flex items-center gap-2.5 text-left group cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-xs shrink-0">
-              <Shield className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-[var(--r-tile)] bg-[var(--signal-primary)] text-[var(--text-inverse)] flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-sm font-bold text-slate-900 leading-tight group-hover:text-indigo-700 transition-colors">
+              <div className="text-sm font-bold text-[var(--text-primary)] leading-tight group-hover:text-[var(--signal-primary)] transition-colors">
                 RPCA 82 Study Hub
               </div>
-              <div className="text-[11px] text-slate-500 font-medium">
-                นรต.82 ปี 2 เทอม 2 (11 วิชา)
+              <div className="tnum text-[11px] text-[var(--text-muted)] font-medium">
+                นรต.82 ปี 2 เทอม 2 • 11 วิชา
               </div>
             </div>
           </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+            className="lg:hidden p-1.5 rounded-[var(--r-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] cursor-pointer"
             aria-label="ปิดเมนู"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Global Search Button */}
+        {/* Global Search Trigger */}
         <button
           type="button"
           onClick={() => {
             setMobileMenuOpen(false);
             onOpenSearch();
           }}
-          className="mt-3.5 w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 border border-slate-200/80 text-slate-600 text-xs transition-colors cursor-pointer"
+          className="mt-3.5 w-full flex items-center justify-between px-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-slate-500" />
-            <span>ค้นหาตัวบท ฎีกา ข้อสอบ...</span>
+            <Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+            <span>ค้นหาสรุป ตัวบท ฎีกา...</span>
           </span>
-          <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-white text-slate-500 border border-slate-200 rounded">
+          <kbd className="tnum px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--bg-card)] text-[var(--text-muted)] border border-[var(--border-subtle)] rounded-[var(--r-sm)]">
             Ctrl+K
           </kbd>
         </button>
@@ -198,43 +221,67 @@ export function Layout({
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto p-3 space-y-4" aria-label="รายวิชาทั้งหมด">
-        <button
-          type="button"
-          onClick={handleNavDashboard}
-          aria-current={selectedSubjectId === null ? 'page' : undefined}
-          className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
-            selectedSubjectId === null
-              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-              : 'border-transparent text-slate-700 hover:bg-slate-100'
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4 shrink-0" />
-          <span>ภาพรวมทั้งหมด (Dashboard)</span>
-        </button>
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={handleNavDashboard}
+            aria-current={
+              selectedSubjectId === null && globalView === 'dashboard'
+                ? 'page'
+                : undefined
+            }
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--r-tile)] text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+              selectedSubjectId === null && globalView === 'dashboard'
+                ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)] border-transparent'
+                : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <LayoutDashboard className="w-4 h-4 shrink-0" />
+            <span>หน้าหลัก (ภาพรวม)</span>
+          </button>
 
-        {renderSubjectGroup('7 วิชากฎหมายและงานสอบสวน (รวม นอบอ แยกต่างหาก)', lawSubjects)}
-        {renderSubjectGroup('4 วิชาทฤษฎี/งานตำรวจ', theorySubjects)}
+          <button
+            type="button"
+            onClick={handleNavPo82Hub}
+            aria-current={
+              selectedSubjectId === null && globalView === 'po82-hub'
+                ? 'page'
+                : undefined
+            }
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--r-tile)] text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+              selectedSubjectId === null && globalView === 'po82-hub'
+                ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)] border-transparent'
+                : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Target className="w-4 h-4 shrink-0" />
+            <span>คลังสรุป & โผ 82</span>
+          </button>
+        </div>
+
+        {renderSubjectGroup('กฎหมาย & สอบสวน (7)', lawSubjects)}
+        {renderSubjectGroup('ทฤษฎี & งานตำรวจ (4)', theorySubjects)}
       </nav>
 
       {/* Footer Settings */}
-      <div className="p-3 border-t border-slate-200/80 bg-slate-50/60">
+      <div className="p-3 border-t border-[var(--border-subtle)] bg-[var(--bg-tray)]/50">
         <button
           type="button"
           onClick={() => {
             setMobileMenuOpen(false);
             onOpenSettings();
           }}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-white hover:shadow-2xs border border-transparent hover:border-slate-200 transition-all cursor-pointer"
+          className="w-full flex items-center justify-between px-3 py-2 rounded-[var(--r-tile)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] border border-transparent hover:border-[var(--border-subtle)] transition-all cursor-pointer"
         >
           <span className="flex items-center gap-2">
-            <Settings className="w-4 h-4 text-slate-500" />
+            <Settings className="w-4 h-4 text-[var(--text-muted)]" />
             <span>ตั้งค่า & สำรองข้อมูล</span>
           </span>
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
               hasGeminiKey
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-slate-200/70 text-slate-600'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'bg-[var(--bg-tray)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
             }`}
           >
             <Sparkles className="w-2.5 h-2.5" />
@@ -245,72 +292,125 @@ export function Layout({
     </div>
   );
 
+  const pageLabel = activeSubject
+    ? activeSubject.shortName
+    : globalView === 'po82-hub'
+      ? 'คลังสรุป & โผ 82'
+      : 'หน้าหลัก';
+
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-76 shrink-0 sticky top-0 h-screen">
-        {sidebarContent}
+    <div className="min-h-screen flex bg-[var(--bg-app)] text-[var(--text-primary)]">
+      {/* Desktop Sidebar (collapses smoothly in Focus Mode without trapping focus) */}
+      <aside
+        aria-hidden={isFocusMode}
+        className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-300 ease-out ${
+          isFocusMode
+            ? 'w-0 opacity-0 invisible pointer-events-none overflow-hidden'
+            : 'w-76 opacity-100 visible'
+        }`}
+      >
+        <div className="w-76 h-full">{sidebarContent}</div>
       </aside>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-80 max-w-[85vw] h-full shadow-2xl">
+          <aside className="relative z-40 w-80 max-w-[85vw] h-full shadow-2xl">
             {sidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Content Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Top Bar */}
-        <header className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
+        {/* Top Utility Bar */}
+        <header
+          className={`sticky top-0 z-30 border-b border-[var(--border-subtle)] px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 transition-opacity duration-200 bg-[var(--bg-app)]/90 backdrop-blur-md ${
+            isFocusMode ? 'opacity-85 hover:opacity-100' : 'opacity-100'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="p-2 rounded-lg text-slate-700 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-[var(--r-sm)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"
               aria-label="เปิดเมนูรายวิชา"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <button
-              type="button"
-              onClick={handleNavDashboard}
-              className="flex items-center gap-2 min-w-0 text-left"
-            >
-              <Scale className="w-4 h-4 text-slate-900 shrink-0" />
-              <span className="text-sm font-bold text-slate-900 truncate">
-                RPCA 82 Study Hub
+
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={handleNavDashboard}
+                className="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors hidden sm:inline cursor-pointer"
+              >
+                RPCA 82
+              </button>
+              <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
+              <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                {pageLabel}
               </span>
-            </button>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={onOpenSearch}
-              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs transition-colors cursor-pointer"
               aria-label="ค้นหา (Ctrl+K)"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+              <span className="hidden md:inline">ค้นหา</span>
+              <kbd className="tnum hidden sm:inline px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--bg-tray)] text-[var(--text-muted)] rounded-[var(--r-sm)]">
+                Ctrl+K
+              </kbd>
             </button>
+
+            <FocusToggle
+              isFocusMode={isFocusMode}
+              onToggle={onToggleFocusMode}
+              compact={false}
+              className="hidden sm:inline-flex"
+            />
+            <FocusToggle
+              isFocusMode={isFocusMode}
+              onToggle={onToggleFocusMode}
+              compact
+              className="sm:hidden"
+            />
+
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} compact />
+
             <button
               type="button"
               onClick={onOpenSettings}
-              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
-              aria-label="ตั้งค่า"
+              className="relative p-2 rounded-[var(--r-tile)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              aria-label="ตั้งค่าและสำรองข้อมูล"
+              title="ตั้งค่าและสำรองข้อมูล"
             >
               <Settings className="w-4 h-4" />
+              {hasGeminiKey && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500"
+                />
+              )}
             </button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main
+          className={`flex-1 p-4 sm:p-6 lg:p-8 w-full mx-auto transition-all duration-300 ${
+            isFocusMode ? 'max-w-5xl' : 'max-w-7xl'
+          }`}
+        >
           {children}
         </main>
       </div>

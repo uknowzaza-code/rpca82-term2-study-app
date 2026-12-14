@@ -7,6 +7,7 @@ import {
   searchAllContent,
 } from '../data/index';
 import { parseHighlightedText } from '../utils/highlightParser';
+import { normalizeThaiLegalText } from '../utils/thaiText';
 
 describe('dataIntegrity across all 11 RPCA 82 subjects', () => {
   it('contains exactly 11 subjects split into 7 law and 4 theory subjects', () => {
@@ -137,5 +138,223 @@ describe('dataIntegrity across all 11 RPCA 82 subjects', () => {
     const sufficiencyResults = searchAllContent('เศรษฐกิจพอเพียง');
     expect(sufficiencyResults.length).toBeGreaterThan(0);
     expect(sufficiencyResults.some((r) => r.subjectId === 'sufficiency-econ')).toBe(true);
+  });
+
+  it('ensures every subject has a valid conceptSummary with unique section IDs', () => {
+    for (const subject of ALL_SUBJECTS) {
+      const summary = subject.conceptSummary;
+      expect(summary, `${subject.id} conceptSummary`).toBeDefined();
+      if (!summary) continue;
+
+      expect(
+        summary.overview.trim().length,
+        `${subject.id} conceptSummary.overview`,
+      ).toBeGreaterThan(0);
+      expect(
+        summary.mentalModel.trim().length,
+        `${subject.id} conceptSummary.mentalModel`,
+      ).toBeGreaterThan(0);
+      expect(
+        summary.readingTimeMinutes,
+        `${subject.id} conceptSummary.readingTimeMinutes`,
+      ).toBeGreaterThan(0);
+      expect(
+        summary.sections.length,
+        `${subject.id} conceptSummary.sections`,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        summary.quickChecklist.length,
+        `${subject.id} conceptSummary.quickChecklist`,
+      ).toBeGreaterThanOrEqual(3);
+
+      for (const item of summary.quickChecklist) {
+        expect(item.trim().length, `${subject.id} quickChecklist item`).toBeGreaterThan(0);
+      }
+
+      const sectionIds = new Set<string>();
+      for (const section of summary.sections) {
+        expect(section.id.trim().length, `${subject.id} section.id`).toBeGreaterThan(0);
+        expect(
+          sectionIds.has(section.id),
+          `${subject.id} duplicate section.id: ${section.id}`,
+        ).toBe(false);
+        sectionIds.add(section.id);
+        expect(
+          section.title.trim().length,
+          `${subject.id} ${section.id} title`,
+        ).toBeGreaterThan(0);
+        expect(
+          section.summary.trim().length,
+          `${subject.id} ${section.id} summary`,
+        ).toBeGreaterThan(0);
+        expect(
+          section.keyPoints.length,
+          `${subject.id} ${section.id} keyPoints`,
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('ensures every subject has a valid po82Guide with unique hotTopic IDs', () => {
+    for (const subject of ALL_SUBJECTS) {
+      const guide = subject.po82Guide;
+      expect(guide, `${subject.id} po82Guide`).toBeDefined();
+      if (!guide) continue;
+
+      expect(guide.overview.trim().length, `${subject.id} po82Guide.overview`).toBeGreaterThan(0);
+      expect(
+        guide.examPattern.trim().length,
+        `${subject.id} po82Guide.examPattern`,
+      ).toBeGreaterThan(0);
+      expect(
+        guide.studyPriority.length,
+        `${subject.id} po82Guide.studyPriority`,
+      ).toBeGreaterThanOrEqual(2);
+      expect(
+        guide.hotTopics.length,
+        `${subject.id} po82Guide.hotTopics`,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        guide.sourceFiles.length,
+        `${subject.id} po82Guide.sourceFiles`,
+      ).toBeGreaterThanOrEqual(1);
+
+      const hotTopicIds = new Set<string>();
+      for (const topic of guide.hotTopics) {
+        expect(topic.id.trim().length, `${subject.id} hotTopic.id`).toBeGreaterThan(0);
+        expect(
+          hotTopicIds.has(topic.id),
+          `${subject.id} duplicate hotTopic.id: ${topic.id}`,
+        ).toBe(false);
+        hotTopicIds.add(topic.id);
+        expect(topic.title.trim().length, `${subject.id} ${topic.id} title`).toBeGreaterThan(0);
+        expect(topic.summary.trim().length, `${subject.id} ${topic.id} summary`).toBeGreaterThan(
+          0,
+        );
+        expect(topic.keyPoints.length, `${subject.id} ${topic.id} keyPoints`).toBeGreaterThan(0);
+        expect(
+          topic.sourceFiles.length,
+          `${subject.id} ${topic.id} sourceFiles`,
+        ).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
+  it('keeps nobor conceptSummary and po82Guide strictly separate from torts and focused on ม.438-452', () => {
+    const torts = getSubjectById('torts');
+    const nobor = getSubjectById('nobor');
+
+    expect(torts?.conceptSummary).toBeDefined();
+    expect(torts?.po82Guide).toBeDefined();
+    expect(nobor?.conceptSummary).toBeDefined();
+    expect(nobor?.po82Guide).toBeDefined();
+
+    if (
+      !torts?.conceptSummary ||
+      !torts.po82Guide ||
+      !nobor?.conceptSummary ||
+      !nobor.po82Guide
+    ) {
+      return;
+    }
+
+    expect(nobor.conceptSummary.overview).not.toBe(torts.conceptSummary.overview);
+    expect(nobor.po82Guide.overview).not.toBe(torts.po82Guide.overview);
+
+    const noborSummaryText = normalizeThaiLegalText(
+      [
+        nobor.conceptSummary.overview,
+        nobor.conceptSummary.mentalModel,
+        ...nobor.conceptSummary.sections.flatMap((s) => [
+          s.title,
+          s.summary,
+          ...s.keyPoints,
+          ...(s.relatedProvisions ?? []),
+        ]),
+        ...nobor.conceptSummary.quickChecklist,
+      ].join(' '),
+    );
+    const noborGuideText = normalizeThaiLegalText(
+      [
+        nobor.po82Guide.overview,
+        nobor.po82Guide.examPattern,
+        ...nobor.po82Guide.studyPriority,
+        ...nobor.po82Guide.hotTopics.flatMap((ht) => [
+          ht.title,
+          ht.summary,
+          ...ht.keyPoints,
+          ...ht.relatedProvisions,
+        ]),
+      ].join(' '),
+    );
+
+    expect(noborSummaryText).toContain('ค่าสินไหมทดแทน');
+    expect(noborSummaryText).toContain('นิรโทษกรรม');
+    expect(noborSummaryText).toMatch(/43[89]|44[0-8]/);
+    expect(noborSummaryText).toMatch(/449|45[0-2]/);
+
+    expect(noborGuideText).toContain('ค่าสินไหมทดแทน');
+    expect(noborGuideText).toContain('นิรโทษกรรม');
+    expect(noborGuideText).toMatch(/43[89]|44[0-8]/);
+    expect(noborGuideText).toMatch(/449|45[0-2]/);
+
+    const tortsSummaryText = normalizeThaiLegalText(
+      [
+        torts.conceptSummary.overview,
+        torts.conceptSummary.mentalModel,
+        ...torts.conceptSummary.sections.flatMap((s) => [
+          s.title,
+          s.summary,
+          ...s.keyPoints,
+          ...(s.relatedProvisions ?? []),
+        ]),
+      ].join(' '),
+    );
+    const tortsGuideText = normalizeThaiLegalText(
+      [
+        torts.po82Guide.overview,
+        ...torts.po82Guide.hotTopics.flatMap((ht) => [
+          ht.title,
+          ht.summary,
+          ...ht.keyPoints,
+          ...ht.relatedProvisions,
+        ]),
+      ].join(' '),
+    );
+
+    expect(tortsSummaryText).toContain('ละเมิด');
+    expect(tortsSummaryText).toContain('420');
+    expect(tortsGuideText).toContain('ละเมิด');
+    expect(tortsGuideText).toContain('420');
+    expect(torts.conceptSummary.sections.every((s) => !s.title.includes('นอบอ'))).toBe(true);
+    expect(torts.po82Guide.hotTopics.every((ht) => !ht.title.includes('นอบอ'))).toBe(true);
+  });
+
+  it('returns summary and po82 searchAllContent results for Thai conceptual and exam queries', () => {
+    const tortsConceptResults = searchAllContent('ละเมิด');
+    expect(tortsConceptResults.some((r) => r.kind === 'summary' && r.subjectId === 'torts')).toBe(
+      true,
+    );
+    expect(tortsConceptResults.some((r) => r.kind === 'po82' && r.subjectId === 'torts')).toBe(
+      true,
+    );
+
+    const noborConceptResults = searchAllContent('ค่าสินไหมทดแทน');
+    expect(noborConceptResults.some((r) => r.kind === 'summary' && r.subjectId === 'nobor')).toBe(
+      true,
+    );
+    expect(noborConceptResults.some((r) => r.kind === 'po82' && r.subjectId === 'nobor')).toBe(
+      true,
+    );
+
+    const sufficiencyResults = searchAllContent('เศรษฐกิจพอเพียง');
+    expect(
+      sufficiencyResults.some(
+        (r) => r.kind === 'summary' && r.subjectId === 'sufficiency-econ',
+      ),
+    ).toBe(true);
+    expect(
+      sufficiencyResults.some((r) => r.kind === 'po82' && r.subjectId === 'sufficiency-econ'),
+    ).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { Layout } from './components/Layout';
+import { Po82HubView } from './components/Po82HubView';
 import { SearchModal } from './components/SearchModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SubjectWorkspace } from './components/SubjectWorkspace';
@@ -11,6 +12,8 @@ import {
   THEORY_SUBJECTS,
   getSubjectById,
 } from './data/index';
+import { useFocusMode } from './hooks/useFocusMode';
+import { useTheme } from './hooks/useTheme';
 import type { CardProgress, SubjectId, UserStudyState } from './types/study';
 import {
   loadGeminiApiKey,
@@ -19,10 +22,13 @@ import {
 } from './utils/storage';
 
 export default function App() {
+  const [globalView, setGlobalView] = useState<'dashboard' | 'po82-hub'>(
+    'dashboard',
+  );
   const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId | null>(
     null,
   );
-  const [activeTab, setActiveTab] = useState<SubjectTabId>('statutes');
+  const [activeTab, setActiveTab] = useState<SubjectTabId>('summary');
   const [selectedItemId, setSelectedItemId] = useState<string | undefined>(
     undefined,
   );
@@ -34,6 +40,11 @@ export default function App() {
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const { theme, toggleTheme } = useTheme();
+  const { isFocusMode, toggleFocusMode } = useFocusMode({
+    isModalOpen: searchOpen || settingsOpen,
+  });
 
   const updateStudyState = useCallback(
     (updater: (prev: UserStudyState) => UserStudyState) => {
@@ -62,10 +73,21 @@ export default function App() {
   const handleSelectDashboard = useCallback(() => {
     setSelectedSubjectId(null);
     setSelectedItemId(undefined);
+    setGlobalView('dashboard');
+  }, []);
+
+  const handleSelectPo82Hub = useCallback(() => {
+    setSelectedSubjectId(null);
+    setSelectedItemId(undefined);
+    setGlobalView('po82-hub');
   }, []);
 
   const handleSelectSubject = useCallback(
-    (subjectId: SubjectId, initialTab: SubjectTabId = 'statutes', itemId?: string) => {
+    (
+      subjectId: SubjectId,
+      initialTab: SubjectTabId = 'summary',
+      itemId?: string,
+    ) => {
       setSelectedSubjectId(subjectId);
       setActiveTab(initialTab);
       setSelectedItemId(itemId);
@@ -195,11 +217,17 @@ export default function App() {
       <Layout
         lawSubjects={LAW_SUBJECTS}
         theorySubjects={THEORY_SUBJECTS}
+        globalView={globalView}
         selectedSubjectId={selectedSubjectId}
         studyState={studyState}
         hasGeminiKey={Boolean(geminiApiKey.trim())}
+        theme={theme}
+        isFocusMode={isFocusMode}
+        onToggleTheme={toggleTheme}
+        onToggleFocusMode={toggleFocusMode}
         onSelectDashboard={handleSelectDashboard}
-        onSelectSubject={(id) => handleSelectSubject(id, 'statutes')}
+        onSelectPo82Hub={handleSelectPo82Hub}
+        onSelectSubject={(id) => handleSelectSubject(id, 'summary')}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       >
@@ -222,12 +250,24 @@ export default function App() {
             onSaveQuizScore={handleSaveQuizScore}
             onOpenSettings={() => setSettingsOpen(true)}
           />
+        ) : globalView === 'po82-hub' ? (
+          <Po82HubView
+            lawSubjects={LAW_SUBJECTS}
+            theorySubjects={THEORY_SUBJECTS}
+            studyState={studyState}
+            onSelectSubject={(id, tab, itemId) =>
+              handleSelectSubject(id, tab ?? 'summary', itemId)
+            }
+          />
         ) : (
           <DashboardView
             lawSubjects={LAW_SUBJECTS}
             theorySubjects={THEORY_SUBJECTS}
             studyState={studyState}
-            onSelectSubject={(id, tab) => handleSelectSubject(id, tab)}
+            onSelectSubject={(id, tab, itemId) =>
+              handleSelectSubject(id, tab ?? 'summary', itemId)
+            }
+            onSelectPo82Hub={handleSelectPo82Hub}
             onOpenSearch={() => setSearchOpen(true)}
           />
         )}

@@ -160,29 +160,29 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="ตั้งค่าและสำรองข้อมูล"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200"
+        className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-[var(--bg-card)] rounded-[var(--r-card)] shadow-[var(--shadow-modal)] border border-[var(--border-medium)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="sticky top-0 bg-[var(--bg-card)] px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
               ตั้งค่า & สำรองข้อมูลการเรียน
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[var(--text-muted)]">
               ข้อมูลทั้งหมดจัดเก็บแบบ Local-First ในเบราว์เซอร์ของคุณ
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-[var(--r-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
             aria-label="ปิดหน้าต่างตั้งค่า"
           >
             <X className="w-5 h-5" />
@@ -192,10 +192,10 @@ export function SettingsModal({
         <div className="p-5 space-y-6">
           {statusMessage && (
             <div
-              className={`p-3 rounded-xl text-xs font-medium border ${
+              className={`p-3 rounded-[var(--r-tile)] text-xs font-medium border ${
                 statusMessage.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-rose-50 text-rose-800 border-rose-200'
+                  ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/25'
+                  : 'bg-rose-500/12 text-rose-800 dark:text-rose-300 border-rose-500/25'
               }`}
             >
               {statusMessage.text}
@@ -205,15 +205,15 @@ export function SettingsModal({
           {/* Gemini API Key Section */}
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-indigo-600" />
-              <h3 className="text-sm font-bold text-slate-900">
+              <KeyRound className="w-4 h-4 text-[var(--signal-primary)]" />
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">
                 Gemini API Key (สำหรับตรวจคำตอบเชิงลึกด้วย AI)
               </h3>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
               ไม่บังคับต้องใส่ — ระบบตรวจแบบ Offline Rubric ใช้งานได้ครบทุกฟังก์ชัน
               หากใส่ API Key ของคุณเอง คีย์จะถูกเก็บไว้เฉพาะใน{' '}
-              <code className="px-1 py-0.5 bg-slate-100 rounded text-[11px]">
+              <code className="px-1.5 py-0.5 bg-[var(--bg-tray)] rounded-[var(--r-sm)] text-[11px] font-mono">
                 localStorage
               </code>{' '}
               ของเครื่องคุณเท่านั้น และส่งตรงไปยัง Google Gemini API
@@ -228,12 +228,12 @@ export function SettingsModal({
                     setKeySavedBanner(false);
                   }}
                   placeholder="AIza..."
-                  className="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pr-10 pl-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowKey((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                   aria-label={showKey ? 'ซ่อน API Key' : 'แสดง API Key'}
                 >
                   {showKey ? (
@@ -246,24 +246,24 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={handleSaveApiKey}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--r-tile)] bg-[var(--signal-primary)] hover:bg-[var(--signal-hover)] text-[var(--text-inverse)] text-xs font-medium transition-colors cursor-pointer"
               >
                 {keySavedBanner ? (
-                  <Check className="w-4 h-4 text-emerald-400" />
+                  <Check className="w-4 h-4 text-emerald-300" />
                 ) : null}
                 <span>บันทึกคีย์</span>
               </button>
             </div>
           </section>
 
-          <hr className="border-slate-200" />
+          <hr className="border-[var(--border-subtle)]" />
 
           {/* Export / Import Section */}
           <section className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
               สำรองและย้ายข้อมูลความคืบหน้า (JSON)
             </h3>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[var(--text-secondary)]">
               ครอบคลุมตัวบทที่จำได้แล้ว รายการปักดาว โน้ตย่อ ไฮไลต์ส่วนตัว สถิติ
               Flashcard SM-2 และคะแนนทำโจทย์
             </p>
@@ -272,7 +272,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={handleDownloadBackup}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--r-tile)] bg-[var(--signal-subtle)] hover:opacity-90 text-[var(--signal-text)] border border-[var(--border-subtle)] text-xs font-semibold transition-opacity cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>ส่งออกไฟล์ JSON</span>
@@ -281,13 +281,13 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={handleCopyJson}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-medium transition-colors cursor-pointer"
               >
                 <Copy className="w-4 h-4" />
                 <span>คัดลอก JSON</span>
               </button>
 
-              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium transition-colors cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--r-tile)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border border-[var(--border-medium)] text-xs font-medium transition-colors cursor-pointer">
                 <Upload className="w-4 h-4" />
                 <span>นำเข้าจากไฟล์ .json</span>
                 <input
@@ -305,13 +305,13 @@ export function SettingsModal({
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
                 placeholder="หรือวาง JSON ความคืบหน้าที่นี่เพื่อนำเข้า..."
-                className="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full p-3 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
               {importText.trim() && (
                 <button
                   type="button"
                   onClick={() => handleImportJsonString(importText)}
-                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer"
+                  className="px-3.5 py-2 rounded-[var(--r-tile)] bg-[var(--signal-primary)] hover:bg-[var(--signal-hover)] text-[var(--text-inverse)] text-xs font-medium cursor-pointer"
                 >
                   นำเข้าข้อมูลจากข้อความ JSON
                 </button>
@@ -319,11 +319,11 @@ export function SettingsModal({
             </div>
           </section>
 
-          <hr className="border-slate-200" />
+          <hr className="border-[var(--border-subtle)]" />
 
           {/* Reset Section */}
           <section className="space-y-2.5">
-            <h3 className="text-sm font-bold text-rose-700 flex items-center gap-1.5">
+            <h3 className="text-sm font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4" />
               <span>ล้างข้อมูลความคืบหน้า</span>
             </h3>
@@ -331,14 +331,14 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--r-tile)] border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/18 text-rose-700 dark:text-rose-300 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>รีเซ็ตข้อมูลการเรียนทั้งหมด</span>
               </button>
             ) : (
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5">
-                <p className="text-xs font-medium text-rose-900">
+              <div className="p-3.5 rounded-[var(--r-panel)] bg-rose-500/10 border border-rose-500/25 space-y-2.5">
+                <p className="text-xs font-medium text-rose-900 dark:text-rose-200">
                   ยืนยันการลบสถิติความคืบหน้า โน้ต และ Flashcard SM-2 ทั้งหมด?
                   (API Key จะไม่ถูกลบ)
                 </p>
@@ -346,14 +346,14 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={handleResetAll}
-                    className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[var(--r-sm)] bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
                   >
                     ยืนยันการรีเซ็ต
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[var(--r-sm)] bg-[var(--bg-card)] border border-[var(--border-medium)] text-[var(--text-primary)] text-xs font-medium cursor-pointer"
                   >
                     ยกเลิก
                   </button>

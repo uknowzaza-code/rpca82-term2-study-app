@@ -70,6 +70,64 @@ export interface PracticeQuestion {
   modelAnswer: string;
   rubric: RubricPoint[];
   sourceFile: string;
+  examTag?: 'po82' | 'course';
+}
+
+export interface ConceptStep {
+  label: string;
+  detail: string;
+}
+
+export interface ConceptComparisonRow {
+  topic: string;
+  left: string;
+  right: string;
+}
+
+export interface ConceptComparisonTable {
+  title: string;
+  leftHeader: string;
+  rightHeader: string;
+  rows: ConceptComparisonRow[];
+}
+
+export interface ConceptSection {
+  id: string;
+  title: string;
+  summary: string;
+  keyPoints: string[];
+  flowSteps?: ConceptStep[];
+  examTraps?: string[];
+  relatedProvisions?: string[];
+}
+
+export interface SubjectConceptSummary {
+  overview: string;
+  mentalModel: string;
+  readingTimeMinutes: number;
+  sections: ConceptSection[];
+  comparisons?: ConceptComparisonTable[];
+  quickChecklist: string[];
+}
+
+export interface Po82HotTopic {
+  id: string;
+  title: string;
+  frequency: 'high' | 'medium';
+  examFormat: 'essay' | 'mcq' | 'both';
+  summary: string;
+  keyPoints: string[];
+  answerFramework?: string;
+  relatedProvisions: string[];
+  sourceFiles: string[];
+}
+
+export interface Po82ExamGuide {
+  overview: string;
+  examPattern: string;
+  studyPriority: string[];
+  hotTopics: Po82HotTopic[];
+  sourceFiles: string[];
 }
 
 export interface FlashcardItem {
@@ -96,13 +154,15 @@ export interface SubjectData {
   questions: PracticeQuestion[];
   flashcards: FlashcardItem[];
   sourceFiles: string[];
+  conceptSummary?: SubjectConceptSummary;
+  po82Guide?: Po82ExamGuide;
 }
 
 export interface GlobalSearchResult {
   id: string;
   subjectId: SubjectId;
   subjectName: string;
-  kind: 'provision' | 'dika' | 'question';
+  kind: 'provision' | 'dika' | 'question' | 'summary' | 'po82';
   title: string;
   subtitle: string;
   snippet: string;

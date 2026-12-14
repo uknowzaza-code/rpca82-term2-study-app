@@ -142,6 +142,56 @@ export function searchAllContent(query: string): GlobalSearchResult[] {
         });
       }
     }
+
+    for (const section of subject.conceptSummary?.sections ?? []) {
+      const searchable = normalizeThaiLegalText(
+        [
+          section.title,
+          section.summary,
+          ...section.keyPoints,
+          ...(section.flowSteps?.map((step) => `${step.label} ${step.detail}`) ?? []),
+          ...(section.examTraps ?? []),
+          ...(section.relatedProvisions ?? []),
+        ].join(' '),
+      );
+
+      if (searchable.includes(normalizedQuery)) {
+        results.push({
+          id: section.id,
+          subjectId: subject.id,
+          subjectName: subject.shortName,
+          kind: 'summary',
+          title: section.title,
+          subtitle: 'สรุปแนวคิด (Concept Summary)',
+          snippet: buildSnippet(section.summary, normalizedQuery),
+        });
+      }
+    }
+
+    for (const topic of subject.po82Guide?.hotTopics ?? []) {
+      const searchable = normalizeThaiLegalText(
+        [
+          topic.title,
+          topic.summary,
+          ...topic.keyPoints,
+          topic.answerFramework ?? '',
+          ...topic.relatedProvisions,
+          ...topic.sourceFiles,
+        ].join(' '),
+      );
+
+      if (searchable.includes(normalizedQuery)) {
+        results.push({
+          id: topic.id,
+          subjectId: subject.id,
+          subjectName: subject.shortName,
+          kind: 'po82',
+          title: topic.title,
+          subtitle: 'แนวข้อสอบ นรต.82 (PO-82)',
+          snippet: buildSnippet(topic.summary, normalizedQuery),
+        });
+      }
+    }
   }
 
   return results;

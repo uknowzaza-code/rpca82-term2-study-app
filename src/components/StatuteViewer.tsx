@@ -23,6 +23,7 @@ import type {
 } from '../types/study';
 import { parseHighlightedText } from '../utils/highlightParser';
 import { normalizeThaiLegalText } from '../utils/thaiText';
+import { RubberTabs } from './MotionPrimitives';
 import {
   HIGHLIGHT_CATEGORIES,
   HIGHLIGHT_CATEGORY_META,
@@ -132,9 +133,18 @@ export function StatuteViewer({
     return map;
   }, [dikas]);
 
+  const viewModeTabs = useMemo(
+    () => [
+      { id: 'full' as const, label: 'ตัวบทเต็ม + ไฮไลต์', icon: BookOpen },
+      { id: 'short' as const, label: 'ตัวบทย่อ (ท่องจำไว)', icon: Sparkles },
+      { id: 'split' as const, label: 'เทียบคู่เต็ม–ย่อ', icon: Columns2 },
+    ],
+    [],
+  );
+
   if (!activeProvision) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+      <div className="surface-card p-8 text-center text-sm text-[var(--text-muted)]">
         ยังไม่มีตัวบทหรือหลักวิชานี้ในระบบ
       </div>
     );
@@ -197,7 +207,7 @@ export function StatuteViewer({
     studyState.customHighlights[activeProvision.id] ?? [];
 
   const renderHighlightedFullText = () => (
-    <div className="font-legal text-[16px] sm:text-[17px] leading-[1.9] text-slate-800 whitespace-pre-line">
+    <div className="font-legal text-[16px] sm:text-[17px] leading-[1.85] text-[var(--text-primary)] whitespace-pre-line">
       {segments.map((seg) => {
         if (!seg.highlight) {
           return <span key={seg.index}>{seg.text}</span>;
@@ -213,7 +223,7 @@ export function StatuteViewer({
               type="button"
               onClick={() => toggleClozeSegment(segKey)}
               title={`คลิกเพื่อเฉลย (${meta.shortLabel})`}
-              className="inline-flex items-center mx-0.5 px-2 py-0.5 rounded-md text-xs font-sans font-semibold bg-slate-200 hover:bg-amber-200 text-slate-700 border border-slate-300 align-baseline transition-colors cursor-pointer"
+              className="inline-flex items-center mx-0.5 px-2 py-0.5 rounded-[var(--r-sm)] text-xs font-sans font-semibold bg-[var(--bg-tray)] hover:bg-[var(--signal-subtle)] text-[var(--text-secondary)] hover:text-[var(--signal-text)] border border-[var(--border-medium)] align-baseline transition-colors cursor-pointer"
             >
               [ ??? ]
             </button>
@@ -232,8 +242,8 @@ export function StatuteViewer({
                   : meta.label
             }
             className={`${meta.markClass} ${
-              clozeMode ? 'cursor-pointer ring-1 ring-slate-300' : ''
-            } ${seg.isCustom ? 'underline decoration-dashed decoration-emerald-600' : ''}`}
+              clozeMode ? 'cursor-pointer ring-1 ring-[var(--border-medium)]' : ''
+            } ${seg.isCustom ? 'underline decoration-dashed decoration-emerald-500' : ''}`}
           >
             {seg.text}
           </mark>
@@ -243,18 +253,18 @@ export function StatuteViewer({
   );
 
   const renderShortFormBox = () => (
-    <div className="rounded-2xl bg-gradient-to-br from-amber-50/70 via-white to-slate-50 border border-amber-200/80 p-5 space-y-3">
+    <div className="rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] p-5 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900">
-          <Sparkles className="w-4 h-4 text-amber-600" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--signal-text)]">
+          <Sparkles className="w-4 h-4 text-[var(--signal-primary)]" />
           <span>ตัวบทย่อ (ท่องจำไวสำหรับเข้าห้องสอบ)</span>
         </div>
       </div>
-      <p className="font-legal text-[16px] leading-[1.85] text-slate-900 whitespace-pre-line font-medium">
+      <p className="font-legal text-[16px] leading-[1.85] text-[var(--text-primary)] whitespace-pre-line font-medium">
         {activeProvision.shortText}
       </p>
       {activeProvision.mnemonic && (
-        <div className="mt-3 p-3 rounded-xl bg-amber-100/60 border border-amber-200 text-xs text-amber-950">
+        <div className="mt-3 p-3.5 rounded-[var(--r-tile)] bg-amber-50/80 dark:bg-amber-950/25 border border-amber-300/60 dark:border-amber-700/50 text-xs text-amber-950 dark:text-amber-100">
           <span className="font-bold">สูตรช่วยจำ: </span>
           <span>{activeProvision.mnemonic}</span>
         </div>
@@ -265,16 +275,16 @@ export function StatuteViewer({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Left Provision Selector */}
-      <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div className="p-3.5 border-b border-slate-200 space-y-2.5 bg-slate-50/60">
+      <aside className="lg:col-span-4 surface-card overflow-hidden">
+        <div className="p-3.5 border-b border-[var(--border-subtle)] space-y-2.5 bg-[var(--bg-tray)]/60">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="กรองมาตรา / หัวข้อ..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
           <div className="flex items-center gap-1.5">
@@ -289,10 +299,10 @@ export function StatuteViewer({
                 key={pill.id}
                 type="button"
                 onClick={() => setFilterMode(pill.id)}
-                className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`tnum flex-1 py-1.5 px-2 rounded-[var(--r-sm)] text-[11px] font-medium transition-colors cursor-pointer ${
                   filterMode === pill.id
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)]'
+                    : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
                 {pill.label}
@@ -301,9 +311,9 @@ export function StatuteViewer({
           </div>
         </div>
 
-        <ul className="max-h-[420px] lg:max-h-[680px] overflow-y-auto divide-y divide-slate-100">
+        <ul className="max-h-[420px] lg:max-h-[680px] overflow-y-auto divide-y divide-[var(--border-subtle)]">
           {filteredProvisions.length === 0 ? (
-            <li className="p-6 text-center text-xs text-slate-500">
+            <li className="p-6 text-center text-xs text-[var(--text-muted)]">
               ไม่พบรายการที่ตรงตามตัวกรอง
             </li>
           ) : (
@@ -316,20 +326,20 @@ export function StatuteViewer({
                   <button
                     type="button"
                     onClick={() => setActiveId(prov.id)}
-                    className={`w-full text-left p-3.5 transition-colors flex items-start gap-2.5 cursor-pointer ${
+                    className={`w-full text-left p-3.5 transition-colors flex items-start gap-2.5 cursor-pointer border-l-[3px] ${
                       selected
-                        ? 'bg-indigo-50/80 border-l-4 border-l-indigo-600'
-                        : 'hover:bg-slate-50 border-l-4 border-l-transparent'
+                        ? 'bg-[var(--signal-subtle)]/70 border-l-[var(--signal-primary)]'
+                        : 'hover:bg-[var(--bg-hover)] border-l-transparent'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-indigo-700">
+                        <span className="tnum text-xs font-bold text-[var(--signal-text)]">
                           {prov.code}
                         </span>
                         {done && (
                           <CheckCircle2
-                            className="w-3.5 h-3.5 text-emerald-600 shrink-0"
+                            className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
                             aria-label="จำได้แล้ว"
                           />
                         )}
@@ -340,10 +350,10 @@ export function StatuteViewer({
                           />
                         )}
                       </div>
-                      <div className="mt-0.5 text-xs font-semibold text-slate-900 line-clamp-2">
+                      <div className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] line-clamp-2">
                         {prov.title}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500 truncate">
+                      <div className="mt-0.5 text-[11px] text-[var(--text-muted)] truncate">
                         {prov.topic}
                       </div>
                     </div>
@@ -357,19 +367,19 @@ export function StatuteViewer({
 
       {/* Right Reading & Study Workspace */}
       <div className="lg:col-span-8 space-y-4">
-        <article className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-5">
+        <article className="surface-card p-5 sm:p-6 space-y-5">
           {/* Header & Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                <span className="tnum px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs font-bold bg-[var(--signal-subtle)] text-[var(--signal-text)]">
                   {activeProvision.code}
                 </span>
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-[var(--text-muted)]">
                   {activeProvision.topic}
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+              <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                 {activeProvision.title}
               </h3>
             </div>
@@ -378,10 +388,10 @@ export function StatuteViewer({
               <button
                 type="button"
                 onClick={() => onToggleStarred(activeProvision.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] text-xs font-medium border transition-colors cursor-pointer ${
                   isStarred
-                    ? 'bg-amber-50 text-amber-800 border-amber-300'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                    : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-medium)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
                 <Star
@@ -393,10 +403,10 @@ export function StatuteViewer({
               <button
                 type="button"
                 onClick={() => onToggleMastered(activeProvision.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] text-xs font-medium border transition-colors cursor-pointer ${
                   isMastered
                     ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-medium)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -407,42 +417,23 @@ export function StatuteViewer({
 
           {/* View Mode & Cloze Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70">
-              {(
-                [
-                  { id: 'full', label: 'ตัวบทเต็ม + ไฮไลต์', icon: BookOpen },
-                  { id: 'short', label: 'ตัวบทย่อ (ท่องจำไว)', icon: Sparkles },
-                  { id: 'split', label: 'เทียบคู่เต็ม–ย่อ', icon: Columns2 },
-                ] as const
-              ).map((mode) => {
-                const ModeIcon = mode.icon;
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setViewMode(mode.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                      viewMode === mode.id
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <ModeIcon className="w-3.5 h-3.5" />
-                    <span>{mode.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <RubberTabs
+              tabs={viewModeTabs}
+              activeTab={viewMode}
+              onChange={setViewMode}
+              ariaLabel="โหมดแสดงผลตัวบท"
+              size="sm"
+            />
 
             {viewMode !== 'short' && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setClozeMode((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] text-xs font-semibold border transition-colors cursor-pointer ${
                     clozeMode
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)] border-transparent'
+                      : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-medium)] hover:bg-[var(--bg-hover)]'
                   }`}
                 >
                   {clozeMode ? (
@@ -457,14 +448,14 @@ export function StatuteViewer({
                     <button
                       type="button"
                       onClick={revealAllCloze}
-                      className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-[var(--r-tile)] text-xs font-medium bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 hover:opacity-90 cursor-pointer"
                     >
                       เฉลยทั้งหมด
                     </button>
                     <button
                       type="button"
                       onClick={hideAllCloze}
-                      className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-[var(--r-tile)] text-xs font-medium bg-[var(--bg-tray)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] cursor-pointer"
                     >
                       ซ่อนทั้งหมด
                     </button>
@@ -476,8 +467,8 @@ export function StatuteViewer({
 
           {/* 4-Color Highlight Legend */}
           {viewMode !== 'short' && (
-            <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <span className="text-[11px] font-semibold text-slate-500 mr-1">
+            <div className="flex flex-wrap items-center gap-2 p-3 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)]">
+              <span className="text-[11px] font-semibold text-[var(--text-muted)] mr-1">
                 ตัวกรองสีไฮไลต์:
               </span>
               {HIGHLIGHT_CATEGORIES.map((category) => {
@@ -492,11 +483,11 @@ export function StatuteViewer({
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer ${
                       enabled
                         ? meta.chipClass
-                        : 'bg-white text-slate-400 border-slate-200 opacity-60'
+                        : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-subtle)] opacity-60'
                     }`}
                   >
                     <span
-                      className={`w-2 h-2 rounded-full ${enabled ? meta.dotClass : 'bg-slate-300'}`}
+                      className={`w-2 h-2 rounded-full ${enabled ? meta.dotClass : 'bg-[var(--text-muted)]'}`}
                     />
                     <span>{meta.label}</span>
                   </button>
@@ -507,10 +498,10 @@ export function StatuteViewer({
 
           {/* Content Area by View Mode */}
           {viewMode === 'full' && (
-            <div className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+            <div className="p-5 rounded-[var(--r-panel)] bg-[var(--bg-tray)]/75 border border-[var(--border-subtle)] space-y-3">
               {renderHighlightedFullText()}
               {activeProvision.mnemonic && (
-                <div className="pt-2 border-t border-slate-200/70 text-xs text-amber-900">
+                <div className="pt-2.5 border-t border-[var(--border-subtle)] text-xs text-amber-800 dark:text-amber-300">
                   <span className="font-bold">สูตรช่วยจำ: </span>
                   <span>{activeProvision.mnemonic}</span>
                 </div>
@@ -522,8 +513,8 @@ export function StatuteViewer({
 
           {viewMode === 'split' && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-2">
-                <div className="text-xs font-bold text-slate-700">
+              <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)]/75 border border-[var(--border-subtle)] space-y-2">
+                <div className="text-xs font-bold text-[var(--text-secondary)]">
                   ตัวบทเต็ม + ไฮไลต์
                 </div>
                 {renderHighlightedFullText()}
@@ -534,15 +525,15 @@ export function StatuteViewer({
 
           {/* Elements & Exam Tips */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-              <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+            <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] space-y-2.5">
+              <h4 className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[var(--signal-primary)]" />
                 <span>แยกองค์ประกอบ / หลักเกณฑ์สำคัญ</span>
               </h4>
-              <ul className="space-y-1.5 text-xs text-slate-700 font-legal leading-relaxed">
+              <ul className="space-y-1.5 text-xs sm:text-[13px] text-[var(--text-secondary)] font-legal">
                 {activeProvision.elements.map((el, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="font-sans font-bold text-indigo-600 shrink-0">
+                    <span className="tnum font-sans font-bold text-[var(--signal-primary)] shrink-0">
                       {idx + 1}.
                     </span>
                     <span>{el}</span>
@@ -551,22 +542,24 @@ export function StatuteViewer({
               </ul>
             </div>
 
-            <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2.5">
-              <h4 className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                <Lightbulb className="w-4 h-4 text-amber-600" />
+            <div className="p-4 rounded-[var(--r-panel)] bg-amber-50/75 dark:bg-amber-950/20 border border-amber-300/60 dark:border-amber-700/40 space-y-2.5">
+              <h4 className="text-xs font-bold text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
+                <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <span>ทริคข้อสอบ & จุดระวัง</span>
               </h4>
               {activeProvision.examTips.length > 0 ? (
-                <ul className="space-y-1.5 text-xs text-amber-950 font-legal leading-relaxed">
+                <ul className="space-y-1.5 text-xs sm:text-[13px] text-amber-950 dark:text-amber-100 font-legal">
                   {activeProvision.examTips.map((tip, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="font-sans text-amber-600 font-bold">•</span>
+                      <span className="font-sans text-amber-600 dark:text-amber-400 font-bold">
+                        •
+                      </span>
                       <span>{tip}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-amber-800/80">
+                <p className="text-xs text-amber-800/80 dark:text-amber-200/80">
                   เน้นท่องตัวบทย่อให้แม่นและเชื่อมโยงกับฎีกาที่เกี่ยวข้อง
                 </p>
               )}
@@ -575,9 +568,9 @@ export function StatuteViewer({
 
           {/* Related Dikas */}
           {activeProvision.relatedDikaIds.length > 0 && (
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-              <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <Scale className="w-4 h-4 text-slate-700" />
+            <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] space-y-2.5">
+              <h4 className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                <Scale className="w-4 h-4 text-[var(--text-secondary)]" />
                 <span>ฎีกา / กรณีศึกษาที่เกี่ยวข้อง</span>
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -588,7 +581,7 @@ export function StatuteViewer({
                       key={dikaId}
                       type="button"
                       onClick={() => onJumpToDika(dikaId)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-xs font-medium text-indigo-800 border border-indigo-200 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-card)] hover:bg-[var(--signal-subtle)] text-xs font-medium text-[var(--signal-text)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
                     >
                       <Scale className="w-3.5 h-3.5" />
                       <span>
@@ -602,13 +595,17 @@ export function StatuteViewer({
           )}
 
           {/* Custom Highlights + Personal Notes */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--border-subtle)]">
             <div className="space-y-2.5">
-              <label className="text-xs font-bold text-slate-800 block">
+              <label
+                htmlFor={`custom-highlight-${activeProvision.id}`}
+                className="text-xs font-bold text-[var(--text-primary)] block"
+              >
                 เพิ่มไฮไลต์ส่วนตัว (พิมพ์วลีที่ปรากฏในตัวบทเต็ม)
               </label>
               <div className="flex gap-2">
                 <input
+                  id={`custom-highlight-${activeProvision.id}`}
                   type="text"
                   value={customPhraseInput}
                   onChange={(e) => setCustomPhraseInput(e.target.value)}
@@ -619,12 +616,12 @@ export function StatuteViewer({
                     }
                   }}
                   placeholder="เช่น โดยทุจริต..."
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 px-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                 />
                 <button
                   type="button"
                   onClick={handleAddCustomPhrase}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-[var(--r-tile)] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>เพิ่ม</span>
@@ -635,7 +632,7 @@ export function StatuteViewer({
                   {allCustomForProvision.map((phrase) => (
                     <span
                       key={phrase}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25"
                     >
                       <span>{phrase}</span>
                       <button
@@ -643,7 +640,7 @@ export function StatuteViewer({
                         onClick={() =>
                           onRemoveCustomHighlight(activeProvision.id, phrase)
                         }
-                        className="text-emerald-600 hover:text-emerald-950 cursor-pointer"
+                        className="hover:opacity-70 cursor-pointer"
                         aria-label={`ลบไฮไลต์ ${phrase}`}
                       >
                         <X className="w-3 h-3" />
@@ -657,9 +654,9 @@ export function StatuteViewer({
             <div className="space-y-2">
               <label
                 htmlFor={`note-${activeProvision.id}`}
-                className="text-xs font-bold text-slate-800 flex items-center gap-1.5"
+                className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5"
               >
-                <StickyNote className="w-3.5 h-3.5 text-amber-600" />
+                <StickyNote className="w-3.5 h-3.5 text-amber-500" />
                 <span>โน้ตย่อส่วนตัว (บันทึกอัตโนมัติ)</span>
               </label>
               <textarea
@@ -670,12 +667,12 @@ export function StatuteViewer({
                   onSaveNote(activeProvision.id, e.target.value)
                 }
                 placeholder="จดข้อสังเกตอาจารย์ หรือจุดที่มักจำสับสน..."
-                className="w-full p-3 rounded-xl border border-slate-200 text-xs font-legal leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full p-3 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] font-legal"
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 pt-1">
+          <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] pt-1">
             <FileText className="w-3.5 h-3.5" />
             <span>แหล่งข้อมูลต้นทาง: {activeProvision.sourceFile}</span>
           </div>

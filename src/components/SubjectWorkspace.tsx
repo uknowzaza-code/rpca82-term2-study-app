@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
   ClipboardCheck,
+  Compass,
   FileSpreadsheet,
   FileText,
   FolderOpen,
@@ -15,7 +16,9 @@ import { isCardDue } from '../utils/spacedRepetition';
 import { AnswerChecker } from './AnswerChecker';
 import { DikaExplorer } from './DikaExplorer';
 import { FlashcardStudio } from './FlashcardStudio';
+import { RubberTabs, SpringCounter } from './MotionPrimitives';
 import { StatuteViewer } from './StatuteViewer';
+import { SummaryStudio } from './SummaryStudio';
 import {
   getSubjectIcon,
   getSubjectTheme,
@@ -47,21 +50,38 @@ function getFileExtensionBadge(filename: string): {
 } {
   const lower = filename.toLowerCase();
   if (lower.endsWith('.pdf')) {
-    return { ext: 'PDF', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' };
+    return {
+      ext: 'PDF',
+      badgeClass:
+        'bg-rose-500/12 text-rose-800 dark:text-rose-300 border-rose-500/25',
+    };
   }
   if (lower.endsWith('.pptx') || lower.endsWith('.ppt')) {
-    return { ext: 'PPTX', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' };
+    return {
+      ext: 'PPTX',
+      badgeClass:
+        'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25',
+    };
   }
   if (lower.endsWith('.docx') || lower.endsWith('.doc')) {
-    return { ext: 'DOC', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' };
+    return {
+      ext: 'DOC',
+      badgeClass:
+        'bg-blue-500/12 text-blue-800 dark:text-blue-300 border-blue-500/25',
+    };
   }
   if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
     return {
       ext: 'XLSX',
-      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeClass:
+        'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/25',
     };
   }
-  return { ext: 'FILE', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' };
+  return {
+    ext: 'FILE',
+    badgeClass:
+      'bg-[var(--bg-tray)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+  };
 }
 
 export function SubjectWorkspace({
@@ -98,45 +118,60 @@ export function SubjectWorkspace({
     isCardDue(studyState.cardProgress[card.id]),
   ).length;
 
-  const tabs: Array<{
-    id: SubjectTabId;
-    emoji: string;
-    label: string;
-    count: number;
-    highlightCount?: number;
-  }> = [
-    {
-      id: 'statutes',
-      emoji: '📖',
-      label: 'ตัวบท & ตัวบทย่อ',
-      count: subject.provisions.length,
-    },
-    {
-      id: 'dikas',
-      emoji: '⚖️',
-      label: 'ฎีกา / กรณีศึกษา',
-      count: subject.dikas.length,
-    },
-    {
-      id: 'flashcards',
-      emoji: '🗂️',
-      label: 'Flashcard',
-      count: subject.flashcards.length,
-      highlightCount: dueCount,
-    },
-    {
-      id: 'practice',
-      emoji: '✍️',
-      label: 'ฝึกทำโจทย์ & ตรวจคำตอบ',
-      count: subject.questions.length,
-    },
-    {
-      id: 'sources',
-      emoji: '📂',
-      label: 'เอกสารต้นทาง',
-      count: subject.sourceFiles.length,
-    },
-  ];
+  const summaryBadgeCount =
+    (subject.conceptSummary?.sections.length ?? 0) +
+    (subject.po82Guide?.hotTopics.length ?? 0);
+
+  const tabs = useMemo(
+    () => [
+      {
+        id: 'summary' as const,
+        label: 'สรุป & โผ 82',
+        icon: Compass,
+        count: summaryBadgeCount > 0 ? summaryBadgeCount : undefined,
+      },
+      {
+        id: 'statutes' as const,
+        label: 'ตัวบท & ย่อ',
+        icon: BookOpen,
+        count: subject.provisions.length,
+      },
+      {
+        id: 'dikas' as const,
+        label: 'ฎีกา',
+        icon: Scale,
+        count: subject.dikas.length,
+      },
+      {
+        id: 'flashcards' as const,
+        label: 'Flashcard',
+        icon: Layers,
+        count: subject.flashcards.length,
+        badge: dueCount > 0 ? `ถึงกำหนด ${dueCount}` : undefined,
+      },
+      {
+        id: 'practice' as const,
+        label: 'ฝึกทำโจทย์',
+        icon: ClipboardCheck,
+        count: subject.questions.length,
+      },
+      {
+        id: 'sources' as const,
+        label: 'เอกสารต้นทาง',
+        icon: FolderOpen,
+        count: subject.sourceFiles.length,
+      },
+    ],
+    [
+      summaryBadgeCount,
+      subject.provisions.length,
+      subject.dikas.length,
+      subject.flashcards.length,
+      subject.questions.length,
+      subject.sourceFiles.length,
+      dueCount,
+    ],
+  );
 
   const filteredSourceFiles = subject.sourceFiles.filter((file) =>
     sourceFilter.trim()
@@ -147,19 +182,19 @@ export function SubjectWorkspace({
   return (
     <div className="space-y-5">
       {/* Subject Header Card */}
-      <header className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
+      <header className="surface-card p-5 sm:p-6 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <button
               type="button"
               onClick={onBackDashboard}
-              className="mt-0.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 p-2 rounded-[var(--r-tile)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
               aria-label="กลับหน้าภาพรวม"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${theme.badgeBg} ${theme.border} ${theme.iconText}`}
+              className={`w-12 h-12 rounded-[var(--r-panel)] flex items-center justify-center shrink-0 border ${theme.badgeBg} ${theme.border} ${theme.iconText}`}
             >
               <Icon className="w-6 h-6" />
             </div>
@@ -172,79 +207,59 @@ export function SubjectWorkspace({
                     ? 'กลุ่มกฎหมาย & งานสอบสวน'
                     : 'กลุ่มทฤษฎี & งานตำรวจ'}
                 </span>
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-[var(--text-muted)]">
                   {subject.shortName}
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+              <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
                 {subject.name}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                 {subject.description}
               </p>
             </div>
           </div>
 
           {/* Mastery Mini Card */}
-          <div className="md:w-64 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 shrink-0 space-y-2">
+          <div className="md:w-64 p-3.5 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] shrink-0 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600 font-medium">จำตัวบทได้แล้ว</span>
-              <span className="font-bold text-slate-900">
-                {masteredCount}/{totalCount} ({masteryPercent}%)
+              <span className="text-[var(--text-secondary)] font-medium">
+                จำตัวบทได้แล้ว
+              </span>
+              <span className="tnum font-bold text-[var(--text-primary)]">
+                {masteredCount}/{totalCount} (
+                <SpringCounter value={masteryPercent} suffix="%" />)
               </span>
             </div>
-            <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-[var(--bg-card)] rounded-full overflow-hidden border border-[var(--border-subtle)]">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${theme.progressBar}`}
+                className="h-full rounded-full transition-all duration-300 bg-[var(--signal-primary)]"
                 style={{ width: `${masteryPercent}%` }}
               />
             </div>
           </div>
         </div>
 
-        {/* 5 Tabs */}
-        <nav
-          className="flex flex-wrap gap-2 pt-2 border-t border-slate-100"
-          aria-label="เครื่องมือเรียนประจำวิชา"
-        >
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onChangeTab(tab.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <span aria-hidden="true">{tab.emoji}</span>
-                <span>{tab.label}</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                    isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {tab.count}
-                </span>
-                {typeof tab.highlightCount === 'number' &&
-                  tab.highlightCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950">
-                      ถึงกำหนด {tab.highlightCount}
-                    </span>
-                  )}
-              </button>
-            );
-          })}
-        </nav>
+        {/* 6 Tabs with D3 Motion RubberTabs */}
+        <div className="pt-2 border-t border-[var(--border-subtle)]">
+          <RubberTabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={(tabId) => onChangeTab(tabId)}
+            ariaLabel="เครื่องมือเรียนประจำวิชา"
+          />
+        </div>
       </header>
 
       {/* Tab Content */}
+      {activeTab === 'summary' && (
+        <SummaryStudio
+          subject={subject}
+          selectedItemId={selectedItemId}
+          onJumpToTab={onChangeTab}
+        />
+      )}
+
       {activeTab === 'statutes' && (
         <StatuteViewer
           provisions={subject.provisions}
@@ -291,59 +306,59 @@ export function SubjectWorkspace({
       )}
 
       {activeTab === 'sources' && (
-        <section className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <section className="surface-card p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div className="space-y-1">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <FolderOpen className="w-5 h-5 text-indigo-600" />
+              <h2 className="tnum text-base sm:text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <FolderOpen className="w-5 h-5 text-[var(--signal-primary)]" />
                 <span>ดัชนีเอกสารต้นทาง ({subject.sourceFiles.length} ไฟล์)</span>
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--text-secondary)]">
                 เอกสารประกอบการสอน สไลด์ และคลังข้อสอบจาก Google Drive ประจำวิชา{' '}
                 {subject.shortName}
               </p>
             </div>
 
             <div className="relative sm:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={sourceFilter}
                 onChange={(e) => setSourceFilter(e.target.value)}
                 placeholder="ค้นหาชื่อไฟล์..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-9 pr-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
             </div>
           </div>
 
           {filteredSourceFiles.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">
+            <p className="py-8 text-center text-sm text-[var(--text-muted)]">
               ไม่พบชื่อไฟล์ที่ตรงกับคำค้น
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-[var(--border-subtle)]">
               {filteredSourceFiles.map((file, idx) => {
                 const badge = getFileExtensionBadge(file);
                 return (
                   <li
                     key={`${file}-${idx}`}
-                    className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 px-2 rounded-xl transition-colors"
+                    className="py-3 flex items-center justify-between gap-3 hover:bg-[var(--bg-hover)] px-2 rounded-[var(--r-tile)] transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-xs font-semibold text-slate-400 w-6 text-right shrink-0">
+                      <span className="tnum text-xs font-semibold text-[var(--text-muted)] w-6 text-right shrink-0">
                         {idx + 1}.
                       </span>
                       {badge.ext === 'XLSX' ? (
-                        <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       ) : (
-                        <FileText className="w-4 h-4 text-slate-500 shrink-0" />
+                        <FileText className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                       )}
-                      <span className="text-sm text-slate-800 font-medium truncate">
+                      <span className="text-sm text-[var(--text-primary)] font-medium truncate">
                         {file}
                       </span>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${badge.badgeClass}`}
+                      className={`px-2 py-0.5 rounded-[var(--r-sm)] text-[10px] font-bold border shrink-0 ${badge.badgeClass}`}
                     >
                       {badge.ext}
                     </span>
@@ -354,19 +369,27 @@ export function SubjectWorkspace({
           )}
 
           {/* Quick links to study tabs */}
-          <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+          <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onChangeTab('summary')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] cursor-pointer"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>กลับไปหน้าสรุป & โผ 82</span>
+            </button>
             <button
               type="button"
               onClick={() => onChangeTab('statutes')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>กลับไปอ่านตัวบท</span>
+              <span>อ่านตัวบท</span>
             </button>
             <button
               type="button"
               onClick={() => onChangeTab('dikas')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] cursor-pointer"
             >
               <Scale className="w-3.5 h-3.5" />
               <span>ดูฎีกา/กรณีศึกษา</span>
@@ -374,7 +397,7 @@ export function SubjectWorkspace({
             <button
               type="button"
               onClick={() => onChangeTab('flashcards')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5" />
               <span>ทบทวน Flashcard</span>
@@ -382,7 +405,7 @@ export function SubjectWorkspace({
             <button
               type="button"
               onClick={() => onChangeTab('practice')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] cursor-pointer"
             >
               <ClipboardCheck className="w-3.5 h-3.5" />
               <span>ฝึกทำโจทย์</span>

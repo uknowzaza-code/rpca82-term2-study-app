@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, ClipboardCheck, Scale, Search, X } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardCheck,
+  Compass,
+  Scale,
+  Search,
+  Target,
+  X,
+} from 'lucide-react';
 import { searchAllContent } from '../data/index';
 import type { GlobalSearchResult, SubjectId } from '../types/study';
 import type { SubjectTabId } from './subjectTheme';
@@ -20,20 +28,35 @@ const KIND_META: Record<
   GlobalSearchResult['kind'],
   { label: string; tab: SubjectTabId; badgeClass: string }
 > = {
+  summary: {
+    label: 'สรุปความเข้าใจ',
+    tab: 'summary',
+    badgeClass:
+      'bg-blue-500/12 text-blue-800 dark:text-blue-300 border-blue-500/25',
+  },
+  po82: {
+    label: 'โผข้อสอบ 82',
+    tab: 'summary',
+    badgeClass:
+      'bg-rose-500/12 text-rose-800 dark:text-rose-300 border-rose-500/25',
+  },
   provision: {
     label: 'ตัวบท/หลัก',
     tab: 'statutes',
-    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    badgeClass:
+      'bg-indigo-500/12 text-indigo-800 dark:text-indigo-300 border-indigo-500/25',
   },
   dika: {
     label: 'ฎีกา/กรณีศึกษา',
     tab: 'dikas',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    badgeClass:
+      'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25',
   },
   question: {
     label: 'ข้อสอบฝึกหัด',
     tab: 'practice',
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeClass:
+      'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/25',
   },
 };
 
@@ -119,32 +142,32 @@ export function SearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-4 bg-slate-900/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-4 bg-black/55 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="ค้นหาเนื้อหาทั้งหมด"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        className="w-full max-w-2xl bg-[var(--bg-card)] rounded-[var(--r-card)] shadow-[var(--shadow-modal)] border border-[var(--border-medium)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
-          <Search className="w-5 h-5 text-slate-400 shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
+          <Search className="w-5 h-5 text-[var(--text-muted)] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาเลขมาตรา, ฎีกา, คำสำคัญ หรือโจทย์ฝึกหัด (รองรับเลขไทย เช่น ม.๔๒๐)..."
-            className="flex-1 bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            placeholder="ค้นหาสรุป, โผ 82, เลขมาตรา, ฎีกา หรือโจทย์ (รองรับเลขไทย เช่น ม.๔๒๐)..."
+            className="flex-1 bg-transparent text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="text-xs text-slate-500 hover:text-slate-800 px-2 py-1 rounded-md hover:bg-slate-100 cursor-pointer"
+              className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-2 py-1 rounded-[var(--r-sm)] hover:bg-[var(--bg-hover)] cursor-pointer"
             >
               ล้าง
             </button>
@@ -152,7 +175,7 @@ export function SearchModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-[var(--r-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
             aria-label="ปิดหน้าต่างค้นหา"
           >
             <X className="w-4 h-4" />
@@ -160,12 +183,14 @@ export function SearchModal({
         </div>
 
         {/* Kind Filter Pills */}
-        <div className="px-4 py-2 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center gap-1.5">
+        <div className="px-4 py-2.5 bg-[var(--bg-tray)] border-b border-[var(--border-subtle)] flex flex-wrap items-center gap-1.5">
           {(
             [
               { id: 'all', label: 'ทั้งหมด' },
+              { id: 'summary', label: 'สรุปความเข้าใจ' },
+              { id: 'po82', label: 'โผ 82' },
               { id: 'provision', label: 'ตัวบท/หลัก' },
-              { id: 'dika', label: 'ฎีกา/กรณีศึกษา' },
+              { id: 'dika', label: 'ฎีกา' },
               { id: 'question', label: 'ข้อสอบ' },
             ] as const
           ).map((item) => (
@@ -173,27 +198,27 @@ export function SearchModal({
               key={item.id}
               type="button"
               onClick={() => setKindFilter(item.id)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-[var(--r-sm)] text-xs font-medium transition-colors cursor-pointer ${
                 kindFilter === item.id
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                  ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)]'
+                  : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]'
               }`}
             >
               {item.label}
             </button>
           ))}
           {query.trim() && (
-            <span className="ml-auto text-xs text-slate-500">
+            <span className="tnum ml-auto text-xs text-[var(--text-muted)]">
               พบ {results.length} รายการ
             </span>
           )}
         </div>
 
         {/* Results */}
-        <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-100">
+        <div className="max-h-[60vh] overflow-y-auto divide-y divide-[var(--border-subtle)]">
           {!query.trim() ? (
             <div className="p-6 text-center space-y-4">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[var(--text-secondary)]">
                 พิมพ์คำค้นเพื่อค้นหาครอบคลุมทั้ง 11 วิชาในระบบ
               </p>
               <div className="flex flex-wrap justify-center gap-2">
@@ -202,7 +227,7 @@ export function SearchModal({
                     key={sample}
                     type="button"
                     onClick={() => setQuery(sample)}
-                    className="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--bg-tray)] hover:bg-[var(--signal-subtle)] text-[var(--text-primary)] hover:text-[var(--signal-text)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
                   >
                     {sample}
                   </button>
@@ -211,11 +236,11 @@ export function SearchModal({
             </div>
           ) : results.length === 0 ? (
             <div className="p-10 text-center space-y-1">
-              <p className="text-sm font-medium text-slate-700">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
                 ไม่พบผลลัพธ์สำหรับ &ldquo;{query}&rdquo;
               </p>
-              <p className="text-xs text-slate-500">
-                ลองค้นด้วยเลขมาตรา เลขฎีกา หรือคำสำคัญสั้นลง
+              <p className="text-xs text-[var(--text-muted)]">
+                ลองค้นด้วยเลขมาตรา เลขฎีกา หัวข้อโผ 82 หรือคำสำคัญสั้นลง
               </p>
             </div>
           ) : (
@@ -232,10 +257,14 @@ export function SearchModal({
                     onClose();
                   }}
                   className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
-                    isSelected ? 'bg-indigo-50/70' : 'hover:bg-slate-50'
+                    isSelected
+                      ? 'bg-[var(--signal-subtle)]/75'
+                      : 'hover:bg-[var(--bg-hover)]'
                   }`}
                 >
-                  <div className="mt-0.5 p-2 rounded-lg bg-slate-100 text-slate-600 shrink-0">
+                  <div className="mt-0.5 p-2 rounded-[var(--r-sm)] bg-[var(--bg-tray)] text-[var(--text-secondary)] shrink-0">
+                    {item.kind === 'summary' && <Compass className="w-4 h-4" />}
+                    {item.kind === 'po82' && <Target className="w-4 h-4" />}
                     {item.kind === 'provision' && (
                       <BookOpen className="w-4 h-4" />
                     )}
@@ -247,23 +276,23 @@ export function SearchModal({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${meta.badgeClass}`}
+                        className={`px-2 py-0.5 rounded-[var(--r-sm)] text-[10px] font-semibold border ${meta.badgeClass}`}
                       >
                         {meta.label}
                       </span>
-                      <span className="text-[11px] font-medium text-slate-500">
+                      <span className="text-[11px] font-medium text-[var(--text-muted)]">
                         {item.subjectName}
                       </span>
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-slate-900 truncate">
+                    <div className="mt-1 text-sm font-semibold text-[var(--text-primary)] truncate">
                       {item.title}
                     </div>
                     {item.subtitle && (
-                      <div className="text-xs text-slate-500 truncate">
+                      <div className="text-xs text-[var(--text-muted)] truncate">
                         {item.subtitle}
                       </div>
                     )}
-                    <p className="mt-1 text-xs text-slate-600 font-legal line-clamp-2">
+                    <p className="mt-1 text-xs text-[var(--text-secondary)] font-legal line-clamp-2">
                       {item.snippet}
                     </p>
                   </div>
@@ -274,7 +303,7 @@ export function SearchModal({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="px-4 py-2.5 bg-[var(--bg-tray)] border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
           <span>↑↓ เลือก • Enter เปิดรายการ</span>
           <span>Esc ปิด</span>
         </div>
