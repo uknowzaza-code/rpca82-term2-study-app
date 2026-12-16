@@ -15,6 +15,7 @@ export const crimRecordsSubject: SubjectData = {
     'งานบุคคลพ้นโทษ.pdf',
     'โจทย์และประเด็นสอบ+ตัวอย่าง.pdf',
     'โรงเรียนนายร้อยตำรวจ สืบจากภาพ 2569 R6.pdf',
+    '(Student) แนวทางการประยุกต์ด้านเทคโนโลยีสำหรับงานทะเบียนประวัติอาชญากร.pdf',
   ],
   conceptSummary: {
     overview:
@@ -909,6 +910,35 @@ export const crimRecordsSubject: SubjectData = {
         },
       ],
       sourceFile: 'po-82/crim-records/คำถามคำตอบ ทว.txt',
+    },
+    {
+      id: 'cr-drv-q1',
+      subjectId: 'crim-records',
+      type: 'mcq',
+      examTag: 'course',
+      title: 'เทคโนโลยีชีวมิติในงานทะเบียนประวัติอาชญากร (Live Scan & AFIS)',
+      prompt:
+        'ข้อใดอธิบายความหมายของเครื่อง Live Scan และระบบ AFIS ในงานทะเบียนประวัติอาชญากรได้ถูกต้องที่สุด?',
+      relatedProvisions: ['เทคโนโลยีงานทะเบียนประวัติอาชญากร (พ.ต.ต.เฉลิมพล สุนทรนนท์)'],
+      choices: [
+        'Live Scan ใช้สำหรับสแกนม่านตาเท่านั้น ส่วน AFIS ใช้จดจำใบหน้าจากกล้องวงจรปิด',
+        'Live Scan คือเครื่องสแกนลายนิ้วมือ 10 นิ้วแทนหมึกพิมพ์เพื่อความรวดเร็ว ส่วน AFIS (Automated Fingerprint Identification System) คือระบบจัดเก็บและตรวจสอบลายพิมพ์นิ้วมืออัตโนมัติในฐานข้อมูล',
+        'AFIS ใช้บันทึกเสียงผู้ต้องหาในห้องสอบสวนเพื่อเทียบกับฐานข้อมูลโทรศัพท์',
+        'Live Scan และ AFIS ใช้เฉพาะงานออกใบอนุญาตขับขี่ของกรมการขนส่งทางบก',
+      ],
+      correctChoiceIndex: 1,
+      modelAnswer:
+        'เฉลย ข. Live Scan ใช้สแกนลายพิมพ์นิ้วมือ 10 นิ้วแบบดิจิทัลแทนการพิมพ์ด้วยหมึก เพื่อความคมชัดและรวดเร็วในการตรวจสอบประวัติบุคคล ส่วน AFIS (Automated Fingerprint Identification System) คือระบบจัดเก็บและเปรียบเทียบลายพิมพ์นิ้วมืออาชญากรรมอัตโนมัติ ร่วมกับชีวมิติอื่น เช่น Face, Iris, Voice และ Palm Vein Recognition',
+      rubric: [
+        {
+          id: 'cr-drv-q1-r1',
+          label: 'แยกหน้าที่ของ Live Scan (เก็บภาพดิจิทัล 10 นิ้ว) กับ AFIS (ระบบจับคู่ลายนิ้วมืออัตโนมัติ) ได้ถูกต้อง',
+          keywords: ['Live Scan', 'AFIS', 'ลายนิ้วมือ'],
+          weight: 100,
+          explanation: 'ตรงตามเอกสารแนวทางการประยุกต์ด้านเทคโนโลยีสำหรับงานทะเบียนประวัติอาชญากร (อ.อู๊ด RPCA)',
+        },
+      ],
+      sourceFile: '(Student) แนวทางการประยุกต์ด้านเทคโนโลยีสำหรับงานทะเบียนประวัติอาชญากร.pdf',
     },
   ],
   flashcards: [

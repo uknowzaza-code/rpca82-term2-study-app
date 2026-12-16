@@ -23,6 +23,7 @@ export const psychologySubject: SubjectData = {
     'หลักการและทักษะในการสื่อสาร.pdf',
     'เอกสารประกอบการเรียนจิตวิทยาและการสื่อสาร2569.pdf',
     'แนะนำวิชาจิตวิทยาการสื่อสารให้นร.pdf',
+    'ความผิดปกติทางจิตกับอาชญากรรม.pdf',
   ],
   conceptSummary: {
     overview:
@@ -972,6 +973,35 @@ export const psychologySubject: SubjectData = {
         },
       ],
       sourceFile: 'po-82/psychology/ใช้สอบจิตวิทยาครบ 60 ข้อ.txt',
+    },
+    {
+      id: 'psy-drv-q1',
+      subjectId: 'psychology',
+      type: 'mcq',
+      examTag: 'course',
+      title: 'ความผิดปกติทางจิตกับอาชญากรรม: แยก Neurosis vs Psychosis และ 4P Case Formulation',
+      prompt:
+        'ตามเอกสารบรรยาย "ความผิดปกติทางจิตกับพฤติกรรมอาชญากรรม" ข้อใดแยกความแตกต่างระหว่างโรคประสาท (Neurosis) กับโรคจิต (Psychosis) และหลัก Case Formulation (4P) ได้ถูกต้อง?',
+      relatedProvisions: ['ความผิดปกติทางจิตกับพฤติกรรมอาชญากรรม (รศ.พ.ต.อ.หญิง ดร.กัญญ์ฐิตา ศรีภา)'],
+      choices: [
+        'ผู้ป่วย Neurosis มีอาการหลุดจากความเป็นจริง (Out of reality) และสูญเสีย Insight ส่วน Psychosis รับรู้ความเป็นจริงปกติ',
+        'ผู้ป่วย Neurosis ยังรับรู้ความเป็นจริงปกติและปฏิบัติหน้าที่ได้แม้ทุกข์ทรมาน ส่วน Psychosis รับรู้ความเป็นจริงผิดปกติ (Out of reality) สูญเสีย Insight และบกพร่องในการทำหน้าที่ (Loss of function); การประเมินสาเหตุใช้ 4P คือ Predisposing, Precipitating, Perpetuating และ Protective factors',
+        'หลัก 4P ของ Case Formulation พิจารณาเฉพาะปัจจัยทางพันธุกรรมเพียงอย่างเดียว ไม่รวมสิ่งแวดล้อม',
+        'ตามนิยาม WHO (2011) สุขภาพจิตที่ดีหมายถึงการไม่มีอาการทางจิตเวชเท่านั้น',
+      ],
+      correctChoiceIndex: 1,
+      modelAnswer:
+        'เฉลย ข. Neurosis ยังคงรับรู้ความเป็นจริงปกติและทำหน้าที่ในชีวิตประจำวันได้ ต่างจาก Psychosis ที่รับรู้ความเป็นจริงผิดปกติ (Out of reality), การตระหนักรู้ในตนเองลดลง (Insight), และเสียความสามารถทำหน้าที่ (Loss of function) ส่วน Case Formulation ใช้กรอบชีว-จิต-สังคม (Biopsychosocial) ผ่าน 4 ปัจจัย: Predisposing (ปัจจัยนำ), Precipitating (ปัจจัยกระตุ้น), Perpetuating (ปัจจัยคงอาการ), และ Protective (ปัจจัยปกป้อง)',
+      rubric: [
+        {
+          id: 'psy-drv-q1-r1',
+          label: 'แยก Neurosis vs Psychosis (Reality testing & Insight) และระบุ 4P Case Formulation ครบถ้วน',
+          keywords: ['Neurosis', 'Psychosis', 'Out of reality', 'Predisposing', 'Protective'],
+          weight: 100,
+          explanation: 'ตรงตามสไลด์ความผิดปกติทางจิตกับพฤติกรรมอาชญากรรม หน้า 2–11',
+        },
+      ],
+      sourceFile: 'ความผิดปกติทางจิตกับอาชญากรรม.pdf',
     },
   ],
   flashcards: [

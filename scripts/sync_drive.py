@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import shutil
@@ -21,10 +22,12 @@ if hasattr(sys.stderr, "reconfigure"):
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DOWNLOAD_DIR = ROOT_DIR / "raw_materials" / "downloads"
+TERM2_ROOT_FOLDER_ID = "1AmM0Sd6hhOUJLh3DBIW-Zglv9XWLRXlG"
 
 SUBJECT_SOURCES: dict[str, list[dict[str, str]]] = {
     "crim-proc-2": [
-        {"type": "folder", "id": "1lfrzwSUk9DBr0IJECjjTijcMD_ndZquZ", "label": "วิอาญา ๒"}
+        {"type": "folder", "id": "1lfrzwSUk9DBr0IJECjjTijcMD_ndZquZ", "label": "วิอาญา ๒"},
+        {"type": "file", "id": "1CU4k4RkyeUsOcHEzYE229xksJZg17-89", "label": "มาตราวิอาญา2โดยจ่าริว82.pdf"},
     ],
     "special-crim": [
         {"type": "folder", "id": "1ptotKrjxAQzeUeUdRz43xtBPT7ZZ0xJq", "label": "กม.ที่มีโทษทางอาญาในปัจจุบัน"}
@@ -65,11 +68,47 @@ SUBJECT_SOURCES: dict[str, list[dict[str, str]]] = {
 
 EXCLUDED_FOLDER_IDS = {
     "1HRjvkJbFi-N_J2tY_okT9ksoe3FD8pcR",  # ส่งงานประวัติศาสตร์ 20 พย
+    "1Fnm4ii8BsFt2Tmyqp97P3o-54flNolEO",  # รุ่น 82 ปี 2 -69 แบบ 4.xlsx (roster spreadsheet)
+    "1fBd-EnID3tFedxqh24x8SagUlDwHWhrQ",  # Shortcut already synced under crim-invest
 }
 
 SKIP_EXTENSIONS = {".mov", ".mp4", ".jpg", ".jpeg", ".png", ".gif", ".zip", ".rar", ".7z", ".exe"}
-RETRY_DELAYS = [3, 8, 20, 40, 60]
-CALL_INTERVAL_SEC = 0.35
+RETRY_DELAYS = [5, 12, 25, 45, 60]
+CALL_INTERVAL_SEC = 0.5
+
+
+def parse_drive_mtime(modified_time: str | None) -> float | None:
+    """Parse an ISO-8601 UTC modifiedTime string from Google Drive into a POSIX timestamp."""
+    if not modified_time:
+        return None
+    try:
+        dt = datetime.datetime.fromisoformat(modified_time.replace("Z", "+00:00"))
+        return dt.timestamp()
+    except ValueError:
+        return None
+
+
+def check_term2_root() -> list[dict[str, str]]:
+    """Inspect Term 2 root folder for any newly added top-level folders or files not in SUBJECT_SOURCES."""
+    known_ids = {
+        src["id"]
+        for sources in SUBJECT_SOURCES.values()
+        for src in sources
+    }
+    known_ids.update(EXCLUDED_FOLDER_IDS)
+
+    items = list_folder(TERM2_ROOT_FOLDER_ID)
+    new_root_items: list[dict[str, str]] = []
+    for item in items:
+        item_id = item.get("id", "")
+        if not item_id or item_id in known_ids:
+            continue
+        new_root_items.append({
+            "id": item_id,
+            "name": item.get("name", "unnamed"),
+            "mimeType": item.get("mimeType", ""),
+        })
+    return new_root_items
 
 
 def sanitize_filename(name: str) -> str:
@@ -202,27 +241,37 @@ def download_item(
 
     dest_dir.mkdir(parents=True, exist_ok=True)
     out_path = dest_dir / out_name
+    drive_mtime = parse_drive_mtime(item.get("modifiedTime"))
+    is_update = False
 
     if out_path.exists() and out_path.stat().st_size > 0:
-        manifest.append({
-            "subject_id": subject_id,
-            "id": item_id,
-            "name": name,
-            "local_path": str(out_path.relative_to(ROOT_DIR)),
-            "mimeType": mime,
-            "status": "cached",
-        })
-        return
+        local_mtime = out_path.stat().st_mtime
+        if drive_mtime is not None and drive_mtime - local_mtime > 60:
+            is_update = True
+        else:
+            manifest.append({
+                "subject_id": subject_id,
+                "id": item_id,
+                "name": name,
+                "local_path": str(out_path.relative_to(ROOT_DIR)),
+                "mimeType": mime,
+                "modifiedTime": item.get("modifiedTime", ""),
+                "status": "cached",
+            })
+            return
 
     if action[1] == "export":
         cmd_args = [*action, str(out_path), *extra_tail]
     else:
         cmd_args = [*action, str(out_path)]
 
-    print(f"  [dl] {subject_id}: {out_name}", flush=True)
+    tag = "upd" if is_update else "dl"
+    print(f"  [{tag}] {subject_id}: {out_name}", flush=True)
     proc = run_gdrive(cmd_args)
-    status = "downloaded" if proc.returncode == 0 and out_path.exists() else "error"
-    if status == "error":
+    if proc.returncode == 0 and out_path.exists():
+        status = "updated" if is_update else "downloaded"
+    else:
+        status = "error"
         print(f"  [err] {out_name}: {proc.stderr.strip()}", flush=True)
 
     manifest.append({
@@ -231,6 +280,7 @@ def download_item(
         "name": name,
         "local_path": str(out_path.relative_to(ROOT_DIR)) if out_path.exists() else "",
         "mimeType": mime,
+        "modifiedTime": item.get("modifiedTime", ""),
         "status": status,
     })
 
@@ -257,6 +307,15 @@ def main() -> int:
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
     manifest: list[dict[str, Any]] = []
 
+    print("=== Checking Term 2 Root ===", flush=True)
+    new_root_items = check_term2_root()
+    if new_root_items:
+        print(f"Found {len(new_root_items)} unmapped root item(s):", flush=True)
+        for ri in new_root_items:
+            print(f"  [ROOT NEW] {ri['name']} ({ri['mimeType']}, id={ri['id']})", flush=True)
+    else:
+        print("Term 2 root matches all known subjects.", flush=True)
+
     for subject_id, sources in SUBJECT_SOURCES.items():
         print(f"=== Syncing {subject_id} ===", flush=True)
         dest_dir = DOWNLOAD_DIR / subject_id
@@ -273,9 +332,25 @@ def main() -> int:
 
     manifest_path = DOWNLOAD_DIR / "download_manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    ok_count = sum(1 for m in manifest if m["status"] in ("downloaded", "cached"))
+
+    downloaded_items = [m for m in manifest if m["status"] == "downloaded"]
+    updated_items = [m for m in manifest if m["status"] == "updated"]
+    cached_count = sum(1 for m in manifest if m["status"] == "cached")
     err_count = sum(1 for m in manifest if m["status"] == "error")
-    print(f"\nDone: {ok_count} files ready, {err_count} errors. Manifest: {manifest_path}", flush=True)
+
+    print(
+        f"\nDone: {len(downloaded_items)} new, {len(updated_items)} updated, "
+        f"{cached_count} cached, {err_count} errors. Manifest: {manifest_path}",
+        flush=True,
+    )
+    if downloaded_items:
+        print("\nNEW files:", flush=True)
+        for m in downloaded_items:
+            print(f"  + [{m['subject_id']}] {m['local_path']}", flush=True)
+    if updated_items:
+        print("\nUPDATED files:", flush=True)
+        for m in updated_items:
+            print(f"  ~ [{m['subject_id']}] {m['local_path']}", flush=True)
     return 0 if err_count == 0 else 1
 
 
