@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { Layout } from './components/Layout';
+import { MustMemorizeView } from './components/MustMemorizeView';
 import { Po82HubView } from './components/Po82HubView';
 import { SearchModal } from './components/SearchModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -22,9 +23,9 @@ import {
 } from './utils/storage';
 
 export default function App() {
-  const [globalView, setGlobalView] = useState<'dashboard' | 'po82-hub'>(
-    'dashboard',
-  );
+  const [globalView, setGlobalView] = useState<
+    'dashboard' | 'po82-hub' | 'must-memorize'
+  >('dashboard');
   const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId | null>(
     null,
   );
@@ -80,6 +81,12 @@ export default function App() {
     setSelectedSubjectId(null);
     setSelectedItemId(undefined);
     setGlobalView('po82-hub');
+  }, []);
+
+  const handleSelectMustMemorize = useCallback(() => {
+    setSelectedSubjectId(null);
+    setSelectedItemId(undefined);
+    setGlobalView('must-memorize');
   }, []);
 
   const handleSelectSubject = useCallback(
@@ -227,6 +234,7 @@ export default function App() {
         onToggleFocusMode={toggleFocusMode}
         onSelectDashboard={handleSelectDashboard}
         onSelectPo82Hub={handleSelectPo82Hub}
+        onSelectMustMemorize={handleSelectMustMemorize}
         onSelectSubject={(id) => handleSelectSubject(id, 'summary')}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -250,6 +258,14 @@ export default function App() {
             onSaveQuizScore={handleSaveQuizScore}
             onOpenSettings={() => setSettingsOpen(true)}
           />
+        ) : globalView === 'must-memorize' ? (
+          <MustMemorizeView
+            studyState={studyState}
+            onToggleMastered={handleToggleMastered}
+            onSelectSubject={(id, tab) =>
+              handleSelectSubject(id, tab ?? 'summary')
+            }
+          />
         ) : globalView === 'po82-hub' ? (
           <Po82HubView
             lawSubjects={LAW_SUBJECTS}
@@ -268,6 +284,7 @@ export default function App() {
               handleSelectSubject(id, tab ?? 'summary', itemId)
             }
             onSelectPo82Hub={handleSelectPo82Hub}
+            onSelectMustMemorize={handleSelectMustMemorize}
             onOpenSearch={() => setSearchOpen(true)}
           />
         )}

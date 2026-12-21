@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
+  Flame,
   LayoutDashboard,
   Menu,
   Search,
@@ -9,6 +10,7 @@ import {
   Target,
   X,
 } from 'lucide-react';
+import { MUST_MEMORIZE_STATUTES } from '../data/mustMemorize';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { SubjectData, SubjectId, UserStudyState } from '../types/study';
 import { isCardDue } from '../utils/spacedRepetition';
@@ -18,7 +20,7 @@ import { getSubjectIcon, getSubjectTheme } from './subjectTheme';
 interface LayoutProps {
   lawSubjects: SubjectData[];
   theorySubjects: SubjectData[];
-  globalView: 'dashboard' | 'po82-hub';
+  globalView: 'dashboard' | 'po82-hub' | 'must-memorize';
   selectedSubjectId: SubjectId | null;
   studyState: UserStudyState;
   hasGeminiKey: boolean;
@@ -28,6 +30,7 @@ interface LayoutProps {
   onToggleFocusMode: () => void;
   onSelectDashboard: () => void;
   onSelectPo82Hub: () => void;
+  onSelectMustMemorize: () => void;
   onSelectSubject: (subjectId: SubjectId) => void;
   onOpenSearch: () => void;
   onOpenSettings: () => void;
@@ -61,6 +64,7 @@ export function Layout({
   onToggleFocusMode,
   onSelectDashboard,
   onSelectPo82Hub,
+  onSelectMustMemorize,
   onSelectSubject,
   onOpenSearch,
   onOpenSettings,
@@ -80,6 +84,11 @@ export function Layout({
 
   const handleNavPo82Hub = () => {
     onSelectPo82Hub();
+    setMobileMenuOpen(false);
+  };
+
+  const handleNavMustMemorize = () => {
+    onSelectMustMemorize();
     setMobileMenuOpen(false);
   };
 
@@ -257,6 +266,35 @@ export function Layout({
             <Target className="w-4 h-4 shrink-0" />
             <span>คลังสรุป & โผ 82</span>
           </button>
+
+          <button
+            type="button"
+            onClick={handleNavMustMemorize}
+            aria-current={
+              selectedSubjectId === null && globalView === 'must-memorize'
+                ? 'page'
+                : undefined
+            }
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[var(--r-tile)] text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+              selectedSubjectId === null && globalView === 'must-memorize'
+                ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)] border-transparent'
+                : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Flame className="w-4 h-4 shrink-0 text-amber-500" />
+              <span className="truncate">มาตราออกสอบแน่ๆ</span>
+            </span>
+            <span
+              className={`tnum px-1.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                selectedSubjectId === null && globalView === 'must-memorize'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+              }`}
+            >
+              {MUST_MEMORIZE_STATUTES.length}
+            </span>
+          </button>
         </div>
 
         {renderSubjectGroup('กฎหมาย & สอบสวน (7)', lawSubjects)}
@@ -294,9 +332,11 @@ export function Layout({
 
   const pageLabel = activeSubject
     ? activeSubject.shortName
-    : globalView === 'po82-hub'
-      ? 'คลังสรุป & โผ 82'
-      : 'หน้าหลัก';
+    : globalView === 'must-memorize'
+      ? 'มาตราออกสอบแน่ๆ'
+      : globalView === 'po82-hub'
+        ? 'คลังสรุป & โผ 82'
+        : 'หน้าหลัก';
 
   return (
     <div className="min-h-screen flex bg-[var(--bg-app)] text-[var(--text-primary)]">

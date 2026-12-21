@@ -11,6 +11,7 @@ import {
   Star,
   Target,
 } from 'lucide-react';
+import { MUST_MEMORIZE_STATUTES } from '../data/mustMemorize';
 import type { SubjectData, SubjectId, UserStudyState } from '../types/study';
 import { isCardDue } from '../utils/spacedRepetition';
 import { SpringCounter } from './MotionPrimitives';
@@ -30,6 +31,7 @@ interface DashboardViewProps {
     itemId?: string,
   ) => void;
   onSelectPo82Hub: () => void;
+  onSelectMustMemorize: () => void;
   onOpenSearch: () => void;
 }
 
@@ -39,6 +41,7 @@ export function DashboardView({
   studyState,
   onSelectSubject,
   onSelectPo82Hub,
+  onSelectMustMemorize,
   onOpenSearch,
 }: DashboardViewProps) {
   const allSubjects = [...lawSubjects, ...theorySubjects];
@@ -278,6 +281,15 @@ export function DashboardView({
               <Target className="w-4 h-4" />
               <span>เริ่มอ่านสรุป & โผ 82</span>
               <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onSelectMustMemorize}
+              className="tnum inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--r-tile)] bg-amber-500/12 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-sm font-semibold border border-amber-500/30 transition-colors cursor-pointer"
+            >
+              <Flame className="w-4 h-4 text-amber-500" />
+              <span>ท่องมาตราออกสอบแน่ๆ ({MUST_MEMORIZE_STATUTES.length})</span>
             </button>
 
             {nextDueSubject && (
