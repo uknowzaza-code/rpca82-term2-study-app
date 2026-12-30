@@ -86,7 +86,7 @@ export function searchAllContent(query: string): GlobalSearchResult[] {
           subjectId: subject.id,
           subjectName: subject.shortName,
           kind: 'provision',
-          title: `${provision.code} — ${provision.title}`,
+          title: `${provision.code} : ${provision.title}`,
           subtitle: provision.topic,
           snippet: buildSnippet(provision.shortText || provision.fullText, normalizedQuery),
         });
@@ -112,7 +112,7 @@ export function searchAllContent(query: string): GlobalSearchResult[] {
           subjectId: subject.id,
           subjectName: subject.shortName,
           kind: 'dika',
-          title: `${dika.caseNumber} — ${dika.title}`,
+          title: `${dika.caseNumber} : ${dika.title}`,
           subtitle: dika.relatedProvisions.join(', '),
           snippet: buildSnippet(dika.keyTakeaway || dika.ruling, normalizedQuery),
         });

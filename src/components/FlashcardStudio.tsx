@@ -326,7 +326,7 @@ export function FlashcardStudio({
               <div className="absolute inset-0 backface-hidden surface-card p-6 sm:p-10 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                    ด้านหน้า — คำถาม / หัวข้อ
+                    ด้านหน้า : คำถาม / หัวข้อ
                   </span>
                   <span className="text-[11px] text-[var(--text-muted)]">
                     คลิกหรือกด Space เพื่อเฉลย
@@ -353,7 +353,7 @@ export function FlashcardStudio({
               <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-[var(--r-card)] bg-[var(--bg-tray)] dark:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-medium)] shadow-[var(--shadow-card)] p-6 sm:p-10 flex flex-col justify-between overflow-y-auto">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--signal-text)]">
-                    ด้านหลัง — เฉลย / หลักกฎหมาย
+                    ด้านหลัง : เฉลย / หลักกฎหมาย
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
                     <RotateCcw className="w-3 h-3" />

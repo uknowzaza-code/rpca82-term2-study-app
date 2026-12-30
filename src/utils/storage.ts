@@ -1,4 +1,11 @@
-import type { CardProgress, UserStudyState } from '../types/study';
+import type {
+  CardProgress,
+  LastVisitedLocation,
+  StudyWorkspaceTab,
+  SubjectId,
+  TopicConfidence,
+  UserStudyState,
+} from '../types/study';
 
 const STUDY_STATE_STORAGE_KEY = 'rpca82-study-state-v1';
 const GEMINI_API_KEY_STORAGE_KEY = 'rpca82-gemini-api-key';
@@ -68,7 +75,22 @@ function createDefaultStudyState(): UserStudyState {
     customHighlights: {},
     cardProgress: {},
     quizScores: {},
+    topicConfidence: {},
+    examChecklistIds: [],
   };
+}
+
+function toTopicConfidenceRecord(value: unknown): Record<string, TopicConfidence> {
+  if (!isPlainRecord(value)) {
+    return {};
+  }
+  const result: Record<string, TopicConfidence> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (v === 'unknown' || v === 'learning' || v === 'teachable') {
+      result[k] = v;
+    }
+  }
+  return result;
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -149,10 +171,55 @@ function toCardProgressRecord(value: unknown): Record<string, CardProgress> {
   return result;
 }
 
+const VALID_SUBJECT_IDS: ReadonlySet<SubjectId> = new Set([
+  'crim-proc-2',
+  'special-crim',
+  'torts',
+  'nobor',
+  'crim-invest',
+  'traffic-2',
+  'cybercrime',
+  'crim-records',
+  'legal-history',
+  'psychology',
+  'sufficiency-econ',
+]);
+
+const VALID_TABS: ReadonlySet<StudyWorkspaceTab> = new Set([
+  'summary',
+  'statutes',
+  'dikas',
+  'flashcards',
+  'practice',
+  'sources',
+]);
+
+function toLastVisited(value: unknown): LastVisitedLocation | undefined {
+  if (!isPlainRecord(value)) {
+    return undefined;
+  }
+  if (
+    typeof value.subjectId === 'string' &&
+    VALID_SUBJECT_IDS.has(value.subjectId as SubjectId) &&
+    typeof value.tab === 'string' &&
+    VALID_TABS.has(value.tab as StudyWorkspaceTab) &&
+    typeof value.updatedAt === 'number' &&
+    Number.isFinite(value.updatedAt)
+  ) {
+    return {
+      subjectId: value.subjectId as SubjectId,
+      tab: value.tab as StudyWorkspaceTab,
+      updatedAt: value.updatedAt,
+    };
+  }
+  return undefined;
+}
+
 function normalizeStudyState(raw: unknown): UserStudyState {
   if (!isPlainRecord(raw)) {
     return createDefaultStudyState();
   }
+  const lastVisited = toLastVisited(raw.lastVisited);
   return {
     masteredIds: toStringArray(raw.masteredIds),
     starredIds: toStringArray(raw.starredIds),
@@ -160,6 +227,9 @@ function normalizeStudyState(raw: unknown): UserStudyState {
     customHighlights: toStringArrayRecord(raw.customHighlights),
     cardProgress: toCardProgressRecord(raw.cardProgress),
     quizScores: toNumberRecord(raw.quizScores),
+    topicConfidence: toTopicConfidenceRecord(raw.topicConfidence),
+    examChecklistIds: toStringArray(raw.examChecklistIds),
+    ...(lastVisited ? { lastVisited } : {}),
   };
 }
 

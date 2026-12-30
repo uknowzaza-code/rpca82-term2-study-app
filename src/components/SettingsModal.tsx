@@ -7,10 +7,13 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Moon,
   RotateCcw,
+  Sun,
   Upload,
   X,
 } from 'lucide-react';
+import type { ThemeMode } from '../hooks/useTheme';
 import type { UserStudyState } from '../types/study';
 import {
   exportStudyStateJson,
@@ -22,6 +25,8 @@ import {
 interface SettingsModalProps {
   isOpen: boolean;
   geminiApiKey: string;
+  theme: ThemeMode;
+  onChangeTheme: (theme: ThemeMode) => void;
   onClose: () => void;
   onChangeApiKey: (key: string) => void;
   onReplaceStudyState: (nextState: UserStudyState) => void;
@@ -30,6 +35,8 @@ interface SettingsModalProps {
 export function SettingsModal({
   isOpen,
   geminiApiKey,
+  theme,
+  onChangeTheme,
   onClose,
   onChangeApiKey,
   onReplaceStudyState,
@@ -202,6 +209,53 @@ export function SettingsModal({
             </div>
           )}
 
+          {/* Theme Appearance Section (Light / Dark Mode) */}
+          <section className="space-y-3">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+              โหมดสีหน้าจอ (Light / Dark Mode)
+            </h3>
+            <p className="text-xs text-[var(--text-secondary)]">
+              เลือกโหมดกระดาษถนอมสายตาสำหรับกลางวัน หรือโหมดมืดสำหรับอ่านทบทวนตอนกลางคืน
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => onChangeTheme('light')}
+                aria-pressed={theme === 'light'}
+                className={`p-3 rounded-[var(--r-tile)] border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  theme === 'light'
+                    ? 'bg-[var(--signal-subtle)] border-[var(--signal-primary)] text-[var(--signal-text)] font-semibold'
+                    : 'bg-[var(--bg-tray)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Sun className="w-4 h-4 shrink-0 text-[var(--accent-brass)]" />
+                <div>
+                  <div className="text-xs font-bold">โหมดสว่าง</div>
+                  <div className="text-[11px] opacity-80">Warm Editorial Paper</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onChangeTheme('dark')}
+                aria-pressed={theme === 'dark'}
+                className={`p-3 rounded-[var(--r-tile)] border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  theme === 'dark'
+                    ? 'bg-[var(--signal-subtle)] border-[var(--signal-primary)] text-[var(--signal-text)] font-semibold'
+                    : 'bg-[var(--bg-tray)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Moon className="w-4 h-4 shrink-0 text-[var(--signal-primary)]" />
+                <div>
+                  <div className="text-xs font-bold">โหมดมืด (Dark)</div>
+                  <div className="text-[11px] opacity-80">Night Reading Room</div>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <hr className="border-[var(--border-subtle)]" />
+
           {/* Gemini API Key Section */}
           <section className="space-y-3">
             <div className="flex items-center gap-2">
@@ -211,7 +265,7 @@ export function SettingsModal({
               </h3>
             </div>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              ไม่บังคับต้องใส่ — ระบบตรวจแบบ Offline Rubric ใช้งานได้ครบทุกฟังก์ชัน
+              ไม่บังคับต้องใส่ : ระบบตรวจแบบ Offline Rubric ใช้งานได้ครบทุกฟังก์ชัน
               หากใส่ API Key ของคุณเอง คีย์จะถูกเก็บไว้เฉพาะใน{' '}
               <code className="px-1.5 py-0.5 bg-[var(--bg-tray)] rounded-[var(--r-sm)] text-[11px] font-mono">
                 localStorage

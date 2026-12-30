@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardView } from './components/DashboardView';
+import { ExamToolkitView } from './components/ExamToolkitView';
 import { Layout } from './components/Layout';
 import { MustMemorizeView } from './components/MustMemorizeView';
 import { Po82HubView } from './components/Po82HubView';
@@ -15,7 +16,12 @@ import {
 } from './data/index';
 import { useFocusMode } from './hooks/useFocusMode';
 import { useTheme } from './hooks/useTheme';
-import type { CardProgress, SubjectId, UserStudyState } from './types/study';
+import type {
+  CardProgress,
+  SubjectId,
+  TopicConfidence,
+  UserStudyState,
+} from './types/study';
 import {
   loadGeminiApiKey,
   loadStudyState,
@@ -24,7 +30,7 @@ import {
 
 export default function App() {
   const [globalView, setGlobalView] = useState<
-    'dashboard' | 'po82-hub' | 'must-memorize'
+    'dashboard' | 'po82-hub' | 'must-memorize' | 'exam-toolkit'
   >('dashboard');
   const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId | null>(
     null,
@@ -42,7 +48,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme, toggleTheme } = useTheme();
   const { isFocusMode, toggleFocusMode } = useFocusMode({
     isModalOpen: searchOpen || settingsOpen,
   });
@@ -89,6 +95,12 @@ export default function App() {
     setGlobalView('must-memorize');
   }, []);
 
+  const handleSelectExamToolkit = useCallback(() => {
+    setSelectedSubjectId(null);
+    setSelectedItemId(undefined);
+    setGlobalView('exam-toolkit');
+  }, []);
+
   const handleSelectSubject = useCallback(
     (
       subjectId: SubjectId,
@@ -98,16 +110,34 @@ export default function App() {
       setSelectedSubjectId(subjectId);
       setActiveTab(initialTab);
       setSelectedItemId(itemId);
+      updateStudyState((prev) => ({
+        ...prev,
+        lastVisited: {
+          subjectId,
+          tab: initialTab,
+          updatedAt: Date.now(),
+        },
+      }));
     },
-    [],
+    [updateStudyState],
   );
 
   const handleChangeTab = useCallback(
     (tab: SubjectTabId, itemId?: string) => {
       setActiveTab(tab);
       setSelectedItemId(itemId);
+      if (selectedSubjectId) {
+        updateStudyState((prev) => ({
+          ...prev,
+          lastVisited: {
+            subjectId: selectedSubjectId,
+            tab,
+            updatedAt: Date.now(),
+          },
+        }));
+      }
     },
-    [],
+    [selectedSubjectId, updateStudyState],
   );
 
   const handleToggleMastered = useCallback(
@@ -214,6 +244,35 @@ export default function App() {
     [updateStudyState],
   );
 
+  const handleSetTopicConfidence = useCallback(
+    (sectionId: string, level: TopicConfidence) => {
+      updateStudyState((prev) => ({
+        ...prev,
+        topicConfidence: {
+          ...(prev.topicConfidence ?? {}),
+          [sectionId]: level,
+        },
+      }));
+    },
+    [updateStudyState],
+  );
+
+  const handleToggleChecklistItem = useCallback(
+    (itemId: string) => {
+      updateStudyState((prev) => {
+        const current = prev.examChecklistIds ?? [];
+        const exists = current.includes(itemId);
+        return {
+          ...prev,
+          examChecklistIds: exists
+            ? current.filter((id) => id !== itemId)
+            : [...current, itemId],
+        };
+      });
+    },
+    [updateStudyState],
+  );
+
   const selectedSubject = selectedSubjectId
     ? (getSubjectById(selectedSubjectId) ??
       ALL_SUBJECTS.find((s) => s.id === selectedSubjectId))
@@ -230,11 +289,13 @@ export default function App() {
         hasGeminiKey={Boolean(geminiApiKey.trim())}
         theme={theme}
         isFocusMode={isFocusMode}
+        fullBleed={!selectedSubject && globalView === 'dashboard'}
         onToggleTheme={toggleTheme}
         onToggleFocusMode={toggleFocusMode}
         onSelectDashboard={handleSelectDashboard}
         onSelectPo82Hub={handleSelectPo82Hub}
         onSelectMustMemorize={handleSelectMustMemorize}
+        onSelectExamToolkit={handleSelectExamToolkit}
         onSelectSubject={(id) => handleSelectSubject(id, 'summary')}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -256,7 +317,18 @@ export default function App() {
             onRemoveCustomHighlight={handleRemoveCustomHighlight}
             onSaveCardProgress={handleSaveCardProgress}
             onSaveQuizScore={handleSaveQuizScore}
+            onSetTopicConfidence={handleSetTopicConfidence}
             onOpenSettings={() => setSettingsOpen(true)}
+          />
+        ) : globalView === 'exam-toolkit' ? (
+          <ExamToolkitView
+            allSubjects={ALL_SUBJECTS}
+            studyState={studyState}
+            onToggleChecklistItem={handleToggleChecklistItem}
+            onSetTopicConfidence={handleSetTopicConfidence}
+            onSelectSubject={(id, tab) =>
+              handleSelectSubject(id, tab ?? 'summary')
+            }
           />
         ) : globalView === 'must-memorize' ? (
           <MustMemorizeView
@@ -285,6 +357,7 @@ export default function App() {
             }
             onSelectPo82Hub={handleSelectPo82Hub}
             onSelectMustMemorize={handleSelectMustMemorize}
+            onSelectExamToolkit={handleSelectExamToolkit}
             onOpenSearch={() => setSearchOpen(true)}
           />
         )}
@@ -301,6 +374,8 @@ export default function App() {
       <SettingsModal
         isOpen={settingsOpen}
         geminiApiKey={geminiApiKey}
+        theme={theme}
+        onChangeTheme={setTheme}
         onClose={() => setSettingsOpen(false)}
         onChangeApiKey={setGeminiApiKey}
         onReplaceStudyState={(nextState) => {

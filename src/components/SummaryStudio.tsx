@@ -16,7 +16,12 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import type { LegalProvision, Po82HotTopic, SubjectData } from '../types/study';
+import type {
+  LegalProvision,
+  Po82HotTopic,
+  SubjectData,
+  TopicConfidence,
+} from '../types/study';
 import { normalizeThaiLegalText } from '../utils/thaiText';
 import { RubberTabs } from './MotionPrimitives';
 import type { SubjectTabId } from './subjectTheme';
@@ -24,8 +29,35 @@ import type { SubjectTabId } from './subjectTheme';
 interface SummaryStudioProps {
   subject: SubjectData;
   selectedItemId?: string;
+  topicConfidence?: Record<string, TopicConfidence>;
+  onSetTopicConfidence?: (sectionId: string, level: TopicConfidence) => void;
   onJumpToTab: (tab: SubjectTabId, itemId?: string) => void;
 }
+
+const CONFIDENCE_LEVELS: Array<{
+  id: TopicConfidence;
+  label: string;
+  activeClass: string;
+}> = [
+  {
+    id: 'unknown',
+    label: 'ยังไม่เข้าใจ',
+    activeClass:
+      'bg-rose-500/15 border-rose-500/35 text-rose-700 dark:text-rose-300',
+  },
+  {
+    id: 'learning',
+    label: 'พอเข้าใจ',
+    activeClass:
+      'bg-amber-500/15 border-amber-500/35 text-amber-800 dark:text-amber-300',
+  },
+  {
+    id: 'teachable',
+    label: 'อธิบายต่อได้',
+    activeClass:
+      'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300',
+  },
+];
 
 type SummaryMode = 'concept' | 'po82';
 type Po82FreqFilter = 'all' | 'high' | 'medium';
@@ -91,6 +123,8 @@ function findMatchingProvision(
 export function SummaryStudio({
   subject,
   selectedItemId,
+  topicConfidence = {},
+  onSetTopicConfidence,
   onJumpToTab,
 }: SummaryStudioProps) {
   const concept = subject.conceptSummary;
@@ -265,7 +299,7 @@ export function SummaryStudio({
                   </div>
                   <div className="space-y-1">
                     <div className="text-xs font-semibold text-[var(--text-primary)]">
-                      แก่นความคิดหลัก (Mental Model) — จำภาพใหญ่ก่อนลงรายละเอียด
+                      แก่นความคิดหลัก (Mental Model): มองภาพใหญ่ก่อนลงรายละเอียด
                     </div>
                     <p className="font-legal text-sm sm:text-[15px] text-[var(--text-secondary)]">
                       {concept.mentalModel}
@@ -294,12 +328,55 @@ export function SummaryStudio({
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <div className="space-y-1.5 min-w-0 flex-1">
-                          <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                            {section.title}
-                          </h3>
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                            <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                              {section.title}
+                            </h3>
+                            {onSetTopicConfidence && (
+                              <div
+                                className="inline-flex items-center gap-1 p-1 rounded-[var(--r-tile)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] shrink-0 self-start"
+                                role="group"
+                                aria-label="ประเมินความเข้าใจหัวข้อนี้"
+                              >
+                                {CONFIDENCE_LEVELS.map((opt) => {
+                                  const isActive =
+                                    topicConfidence[section.id] === opt.id;
+                                  return (
+                                    <button
+                                      key={opt.id}
+                                      type="button"
+                                      onClick={() =>
+                                        onSetTopicConfidence(section.id, opt.id)
+                                      }
+                                      aria-pressed={isActive}
+                                      className={`px-2 py-0.5 rounded-[var(--r-sm)] text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                        isActive
+                                          ? opt.activeClass
+                                          : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
                           <p className="font-legal text-[15px] sm:text-base text-[var(--text-secondary)]">
                             {section.summary}
                           </p>
+                          {topicConfidence[section.id] === 'unknown' && (
+                            <div className="pt-1">
+                              <button
+                                type="button"
+                                onClick={() => onJumpToTab('statutes')}
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer"
+                              >
+                                <span>กลับไปทบทวนตัวบทที่เกี่ยวข้อง</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
 

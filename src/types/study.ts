@@ -205,6 +205,22 @@ export interface CardProgress {
   lastReviewedAt: number;
 }
 
+export type TopicConfidence = 'unknown' | 'learning' | 'teachable';
+
+export type StudyWorkspaceTab =
+  | 'summary'
+  | 'statutes'
+  | 'dikas'
+  | 'flashcards'
+  | 'practice'
+  | 'sources';
+
+export interface LastVisitedLocation {
+  subjectId: SubjectId;
+  tab: StudyWorkspaceTab;
+  updatedAt: number;
+}
+
 export interface UserStudyState {
   masteredIds: string[];
   starredIds: string[];
@@ -212,4 +228,7 @@ export interface UserStudyState {
   customHighlights: Record<string, string[]>;
   cardProgress: Record<string, CardProgress>;
   quizScores: Record<string, number>;
+  topicConfidence?: Record<string, TopicConfidence>;
+  examChecklistIds?: string[];
+  lastVisited?: LastVisitedLocation;
 }

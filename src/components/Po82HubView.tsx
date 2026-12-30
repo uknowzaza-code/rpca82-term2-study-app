@@ -156,15 +156,15 @@ export function Po82HubView({
 
   return (
     <div className="space-y-6">
-      {/* Editorial Header + Bento KPIs */}
-      <section className="surface-card p-6 sm:p-7 space-y-6">
+      {/* Editorial Header + Ruled Academic KPIs */}
+      <section className="surface-dossier p-6 sm:p-7 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--signal-subtle)] text-[var(--signal-text)]">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--r-sm)] font-mono text-[11px] font-bold uppercase tracking-wider bg-[var(--signal-subtle)] text-[var(--signal-text)] border border-[var(--border-medium)]">
               <Target className="w-3.5 h-3.5" />
               <span>คลังสรุป & รวมโผเพื่อ 82</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
               ศูนย์รวมสรุปความเข้าใจ & เจาะโผข้อสอบ 82
             </h1>
             <p className="font-legal text-sm sm:text-[15px] text-[var(--text-secondary)]">
@@ -172,43 +172,43 @@ export function Po82HubView({
               เพื่อจัดลำดับความสำคัญก่อนเข้าห้องสอบ
             </p>
           </div>
-          <div className="tnum text-xs text-[var(--text-muted)]">
+          <div className="tnum font-mono text-xs text-[var(--text-muted)]">
             ทำโจทย์แล้ว {answeredCount} ข้อในระบบ
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] p-4">
+        <div className="border-y border-[var(--border-subtle)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-subtle)]">
+          <div className="py-3 lg:px-4 first:lg:pl-0">
             <div className="text-xs text-[var(--text-secondary)]">วิชาที่พร้อมสรุป</div>
-            <div className="mt-1.5 text-2xl font-bold text-[var(--text-primary)] heading-display">
+            <div className="mt-1 font-editorial text-2xl font-bold text-[var(--text-primary)]">
               <SpringCounter value={stats.subjectsWithGuide} />
-              <span className="tnum text-sm font-normal text-[var(--text-muted)]">
+              <span className="tnum font-mono text-sm font-normal text-[var(--text-muted)]">
                 {' '}
                 / {allSubjects.length}
               </span>
             </div>
           </div>
 
-          <div className="rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] p-4">
+          <div className="py-3 lg:px-4">
             <div className="text-xs text-[var(--text-secondary)]">ประเด็นโผ 82 ทั้งหมด</div>
-            <div className="mt-1.5 text-2xl font-bold text-[var(--text-primary)] heading-display">
+            <div className="mt-1 font-editorial text-2xl font-bold text-[var(--text-primary)]">
               <SpringCounter value={stats.totalHotTopics} />
             </div>
           </div>
 
-          <div className="rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] p-4">
+          <div className="py-3 lg:px-4">
             <div className="text-xs text-[var(--text-secondary)] flex items-center gap-1">
-              <Flame className="w-3.5 h-3.5 text-rose-500" />
+              <Flame className="w-3.5 h-3.5 text-[var(--accent-crimson)]" />
               <span>ออกบ่อยมาก</span>
             </div>
-            <div className="mt-1.5 text-2xl font-bold text-rose-700 dark:text-rose-300 heading-display">
+            <div className="mt-1 font-editorial text-2xl font-bold text-[var(--accent-crimson-text)]">
               <SpringCounter value={stats.highHotTopics} />
             </div>
           </div>
 
-          <div className="rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] p-4">
+          <div className="py-3 lg:px-4">
             <div className="text-xs text-[var(--text-secondary)]">โจทย์ซ้อมโผ 82</div>
-            <div className="mt-1.5 text-2xl font-bold text-[var(--signal-primary)] heading-display">
+            <div className="mt-1 font-editorial text-2xl font-bold text-[var(--signal-primary)]">
               <SpringCounter value={stats.po82Questions} />
             </div>
           </div>

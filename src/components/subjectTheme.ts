@@ -18,122 +18,137 @@ export interface SubjectAccentTheme {
   badgeBg: string;
   badgeText: string;
   border: string;
+  spineColor: string;
   progressBar: string;
   softBg: string;
   iconText: string;
   activeNav: string;
 }
 
+/**
+ * Curated archival pigment palette (muted ink and bookbinder spines, zero neon).
+ */
 const ACCENT_THEMES: Record<string, SubjectAccentTheme> = {
   indigo: {
-    badgeBg: 'bg-indigo-50/90 dark:bg-indigo-950/40',
-    badgeText: 'text-indigo-800 dark:text-indigo-300',
-    border: 'border-indigo-200/80 dark:border-indigo-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-indigo-50/50 dark:bg-indigo-950/25',
-    iconText: 'text-indigo-700 dark:text-indigo-300',
+    badgeBg: 'bg-[#DCE5F0] dark:bg-[#1B365D]/35',
+    badgeText: 'text-[#142B4D] dark:text-[#BDD4EE]',
+    border: 'border-[#9FB4CF] dark:border-[#3A5A85]',
+    spineColor: 'border-t-[#1B365D] dark:border-t-[#7AA1D2]',
+    progressBar: 'bg-[#1B365D] dark:bg-[#7AA1D2]',
+    softBg: 'bg-[#E6ECF4]/70 dark:bg-[#1B365D]/20',
+    iconText: 'text-[#1B365D] dark:text-[#8FB3DF]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   rose: {
-    badgeBg: 'bg-rose-50/90 dark:bg-rose-950/35',
-    badgeText: 'text-rose-800 dark:text-rose-300',
-    border: 'border-rose-200/80 dark:border-rose-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-rose-50/50 dark:bg-rose-950/20',
-    iconText: 'text-rose-700 dark:text-rose-300',
+    badgeBg: 'bg-[#F4E4E6] dark:bg-[#8B2332]/30',
+    badgeText: 'text-[#7A1C2A] dark:text-[#F0A4AE]',
+    border: 'border-[#CFA0A7] dark:border-[#8B3B47]',
+    spineColor: 'border-t-[#8B2332] dark:border-t-[#DF6E7B]',
+    progressBar: 'bg-[#8B2332] dark:bg-[#DF6E7B]',
+    softBg: 'bg-[#F7EBED]/70 dark:bg-[#8B2332]/18',
+    iconText: 'text-[#8B2332] dark:text-[#E5808C]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   amber: {
-    badgeBg: 'bg-amber-50/90 dark:bg-amber-950/35',
-    badgeText: 'text-amber-800 dark:text-amber-300',
-    border: 'border-amber-200/80 dark:border-amber-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-amber-50/50 dark:bg-amber-950/20',
-    iconText: 'text-amber-700 dark:text-amber-300',
+    badgeBg: 'bg-[#F3EAD6] dark:bg-[#875F18]/30',
+    badgeText: 'text-[#6A480E] dark:text-[#E8C57B]',
+    border: 'border-[#CCB586] dark:border-[#8A6827]',
+    spineColor: 'border-t-[#875F18] dark:border-t-[#D9AD5B]',
+    progressBar: 'bg-[#875F18] dark:bg-[#D9AD5B]',
+    softBg: 'bg-[#F7F0E2]/70 dark:bg-[#875F18]/18',
+    iconText: 'text-[#875F18] dark:text-[#DFB668]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   orange: {
-    badgeBg: 'bg-orange-50/90 dark:bg-orange-950/35',
-    badgeText: 'text-orange-800 dark:text-orange-300',
-    border: 'border-orange-200/80 dark:border-orange-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-orange-50/50 dark:bg-orange-950/20',
-    iconText: 'text-orange-700 dark:text-orange-300',
+    badgeBg: 'bg-[#F4E6DB] dark:bg-[#8F4A23]/30',
+    badgeText: 'text-[#733818] dark:text-[#EAB28C]',
+    border: 'border-[#CEAE96] dark:border-[#8E5634]',
+    spineColor: 'border-t-[#8F4A23] dark:border-t-[#DC8E5F]',
+    progressBar: 'bg-[#8F4A23] dark:bg-[#DC8E5F]',
+    softBg: 'bg-[#F8EFE7]/70 dark:bg-[#8F4A23]/18',
+    iconText: 'text-[#8F4A23] dark:text-[#E09B70]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   sky: {
-    badgeBg: 'bg-sky-50/90 dark:bg-sky-950/35',
-    badgeText: 'text-sky-800 dark:text-sky-300',
-    border: 'border-sky-200/80 dark:border-sky-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-sky-50/50 dark:bg-sky-950/20',
-    iconText: 'text-sky-700 dark:text-sky-300',
+    badgeBg: 'bg-[#DFEBE9] dark:bg-[#1F5654]/30',
+    badgeText: 'text-[#184442] dark:text-[#9FD3CE]',
+    border: 'border-[#9DBBB7] dark:border-[#346E6B]',
+    spineColor: 'border-t-[#1F5654] dark:border-t-[#6CB5AE]',
+    progressBar: 'bg-[#1F5654] dark:bg-[#6CB5AE]',
+    softBg: 'bg-[#E9F1F0]/70 dark:bg-[#1F5654]/18',
+    iconText: 'text-[#1F5654] dark:text-[#7AC2BB]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   blue: {
-    badgeBg: 'bg-blue-50/90 dark:bg-blue-950/35',
-    badgeText: 'text-blue-800 dark:text-blue-300',
-    border: 'border-blue-200/80 dark:border-blue-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-blue-50/50 dark:bg-blue-950/20',
-    iconText: 'text-blue-700 dark:text-blue-300',
+    badgeBg: 'bg-[#E0E7EC] dark:bg-[#2E4C63]/35',
+    badgeText: 'text-[#213B4F] dark:text-[#B4CCE0]',
+    border: 'border-[#A2B4C2] dark:border-[#446680]',
+    spineColor: 'border-t-[#2E4C63] dark:border-t-[#7FA3BF]',
+    progressBar: 'bg-[#2E4C63] dark:bg-[#7FA3BF]',
+    softBg: 'bg-[#EAEFF2]/70 dark:bg-[#2E4C63]/20',
+    iconText: 'text-[#2E4C63] dark:text-[#8FB0CA]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   cyan: {
-    badgeBg: 'bg-cyan-50/90 dark:bg-cyan-950/35',
-    badgeText: 'text-cyan-800 dark:text-cyan-300',
-    border: 'border-cyan-200/80 dark:border-cyan-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-cyan-50/50 dark:bg-cyan-950/20',
-    iconText: 'text-cyan-700 dark:text-cyan-300',
+    badgeBg: 'bg-[#E2EAE8] dark:bg-[#2C554C]/30',
+    badgeText: 'text-[#1F4139] dark:text-[#A4CFC5]',
+    border: 'border-[#A1B9B3] dark:border-[#3F6E64]',
+    spineColor: 'border-t-[#2C554C] dark:border-t-[#72B0A2]',
+    progressBar: 'bg-[#2C554C] dark:bg-[#72B0A2]',
+    softBg: 'bg-[#ECF2F0]/70 dark:bg-[#2C554C]/18',
+    iconText: 'text-[#2C554C] dark:text-[#81BCAF]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   slate: {
-    badgeBg: 'bg-stone-100 dark:bg-zinc-800/80',
-    badgeText: 'text-stone-700 dark:text-zinc-300',
-    border: 'border-stone-200 dark:border-zinc-700',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-stone-100/70 dark:bg-zinc-800/50',
-    iconText: 'text-stone-700 dark:text-zinc-300',
+    badgeBg: 'bg-[#E6E2D8] dark:bg-[#49433B]/40',
+    badgeText: 'text-[#36312A] dark:text-[#D5CEC2]',
+    border: 'border-[#B4ACA0] dark:border-[#635B50]',
+    spineColor: 'border-t-[#4A443B] dark:border-t-[#A49A8B]',
+    progressBar: 'bg-[#4A443B] dark:bg-[#A49A8B]',
+    softBg: 'bg-[#ECE9E1]/70 dark:bg-[#49433B]/20',
+    iconText: 'text-[#4A443B] dark:text-[#B4AA9B]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   purple: {
-    badgeBg: 'bg-purple-50/90 dark:bg-purple-950/35',
-    badgeText: 'text-purple-800 dark:text-purple-300',
-    border: 'border-purple-200/80 dark:border-purple-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-purple-50/50 dark:bg-purple-950/20',
-    iconText: 'text-purple-700 dark:text-purple-300',
+    badgeBg: 'bg-[#EAE3EB] dark:bg-[#5B3B5E]/30',
+    badgeText: 'text-[#472B4A] dark:text-[#D5B5D8]',
+    border: 'border-[#BCA9BF] dark:border-[#765279]',
+    spineColor: 'border-t-[#5B3B5E] dark:border-t-[#B38BB7]',
+    progressBar: 'bg-[#5B3B5E] dark:bg-[#B38BB7]',
+    softBg: 'bg-[#F0EBF1]/70 dark:bg-[#5B3B5E]/18',
+    iconText: 'text-[#5B3B5E] dark:text-[#BF99C3]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   violet: {
-    badgeBg: 'bg-violet-50/90 dark:bg-violet-950/35',
-    badgeText: 'text-violet-800 dark:text-violet-300',
-    border: 'border-violet-200/80 dark:border-violet-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-violet-50/50 dark:bg-violet-950/20',
-    iconText: 'text-violet-700 dark:text-violet-300',
+    badgeBg: 'bg-[#E8E4EC] dark:bg-[#4B3F63]/35',
+    badgeText: 'text-[#392E4F] dark:text-[#C8BBE0]',
+    border: 'border-[#B5ACC6] dark:border-[#655780]',
+    spineColor: 'border-t-[#4B3F63] dark:border-t-[#A293BF]',
+    progressBar: 'bg-[#4B3F63] dark:bg-[#A293BF]',
+    softBg: 'bg-[#EFECE3]/70 dark:bg-[#4B3F63]/20',
+    iconText: 'text-[#4B3F63] dark:text-[#B0A2CC]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
   emerald: {
-    badgeBg: 'bg-emerald-50/90 dark:bg-emerald-950/35',
-    badgeText: 'text-emerald-800 dark:text-emerald-300',
-    border: 'border-emerald-200/80 dark:border-emerald-800/50',
-    progressBar: 'bg-[var(--signal-primary)]',
-    softBg: 'bg-emerald-50/50 dark:bg-emerald-950/20',
-    iconText: 'text-emerald-700 dark:text-emerald-300',
+    badgeBg: 'bg-[#E1ECE3] dark:bg-[#2B593B]/30',
+    badgeText: 'text-[#1E452B] dark:text-[#A4D3B2]',
+    border: 'border-[#A2BEA8] dark:border-[#3E7451]',
+    spineColor: 'border-t-[#2B593B] dark:border-t-[#73B589]',
+    progressBar: 'bg-[#2B593B] dark:bg-[#73B589]',
+    softBg: 'bg-[#EAF2EC]/70 dark:bg-[#2B593B]/18',
+    iconText: 'text-[#2B593B] dark:text-[#82C297]',
     activeNav:
-      'bg-[var(--signal-subtle)] text-[var(--text-primary)] border-[var(--border-medium)]',
+      'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-strong)]',
   },
 };
 
@@ -150,6 +165,24 @@ const DEFAULT_FALLBACK_COLOR_BY_SUBJECT: Record<SubjectId, string> = {
   psychology: 'violet',
   'sufficiency-econ': 'emerald',
 };
+
+const SUBJECT_CATALOG_CODES: Record<SubjectId, string> = {
+  'crim-proc-2': 'LAW-01',
+  'special-crim': 'LAW-02',
+  torts: 'LAW-03',
+  nobor: 'LAW-04',
+  'crim-invest': 'LAW-05',
+  'traffic-2': 'LAW-06',
+  cybercrime: 'LAW-07',
+  'crim-records': 'POL-01',
+  'legal-history': 'POL-02',
+  psychology: 'POL-03',
+  'sufficiency-econ': 'POL-04',
+};
+
+export function getSubjectCatalogCode(subjectId: SubjectId): string {
+  return SUBJECT_CATALOG_CODES[subjectId] ?? 'SUB-00';
+}
 
 export function getSubjectTheme(
   subject: Pick<SubjectData, 'id' | 'accentColor'>,
@@ -192,8 +225,8 @@ export interface HighlightCategoryMeta {
 }
 
 /**
- * Muted, eye-friendly semantic tints for the 4 legal highlight categories
- * across both Warm Paper Light Mode and Quiet Studio Charcoal Dark Mode.
+ * Muted archival ink & highlighter tints for the 4 legal highlight categories
+ * across both Archival Paper Light Mode and Night Chambers Dark Mode.
  */
 export const HIGHLIGHT_CATEGORY_META: Record<
   HighlightCategory,
@@ -204,40 +237,40 @@ export const HIGHLIGHT_CATEGORY_META: Record<
     label: 'องค์ประกอบ / หลักเกณฑ์',
     shortLabel: 'องค์ประกอบ',
     chipClass:
-      'bg-amber-50/90 text-amber-900 border-amber-300/80 dark:bg-amber-950/35 dark:text-amber-200 dark:border-amber-700/60',
+      'bg-[#F3EAD6] text-[#6A480E] border-[#CCB586] dark:bg-amber-950/35 dark:text-amber-200 dark:border-amber-700/60',
     markClass:
-      'bg-amber-100/75 text-amber-950 border-b-2 border-amber-400/90 px-1 rounded-[4px] dark:bg-amber-500/18 dark:text-amber-100 dark:border-amber-400/65',
-    dotClass: 'bg-amber-500 dark:bg-amber-400',
+      'bg-[#F3E5C2] text-[#2A1D06] border-b-2 border-[#B7882A] px-1 rounded-[2px] dark:bg-amber-500/20 dark:text-amber-100 dark:border-amber-400/70',
+    dotClass: 'bg-[#875F18] dark:bg-amber-400',
   },
   condition: {
     category: 'condition',
     label: 'เงื่อนไข / ข้อยกเว้น',
     shortLabel: 'เงื่อนไข',
     chipClass:
-      'bg-rose-50/90 text-rose-900 border-rose-300/80 dark:bg-rose-950/35 dark:text-rose-200 dark:border-rose-700/60',
+      'bg-[#F4E4E6] text-[#7A1C2A] border-[#CFA0A7] dark:bg-rose-950/35 dark:text-rose-200 dark:border-rose-700/60',
     markClass:
-      'bg-rose-100/70 text-rose-950 border-b-2 border-rose-400/90 px-1 rounded-[4px] dark:bg-rose-500/18 dark:text-rose-100 dark:border-rose-400/65',
-    dotClass: 'bg-rose-500 dark:bg-rose-400',
+      'bg-[#F4DADF] text-[#3B0C14] border-b-2 border-[#A63A49] px-1 rounded-[2px] dark:bg-rose-500/20 dark:text-rose-100 dark:border-rose-400/70',
+    dotClass: 'bg-[#8B2332] dark:bg-rose-400',
   },
   penalty: {
     category: 'penalty',
     label: 'โทษ / ผลทางกฎหมาย',
     shortLabel: 'โทษ/ผล',
     chipClass:
-      'bg-indigo-50/90 text-indigo-900 border-indigo-300/80 dark:bg-indigo-950/40 dark:text-indigo-200 dark:border-indigo-700/60',
+      'bg-[#DCE5F0] text-[#142B4D] border-[#9FB4CF] dark:bg-blue-950/40 dark:text-blue-200 dark:border-blue-700/60',
     markClass:
-      'bg-indigo-100/70 text-indigo-950 border-b-2 border-indigo-400/90 px-1 rounded-[4px] dark:bg-indigo-500/20 dark:text-indigo-100 dark:border-indigo-400/65',
-    dotClass: 'bg-indigo-500 dark:bg-indigo-400',
+      'bg-[#D8E4F2] text-[#0E203B] border-b-2 border-[#2A5085] px-1 rounded-[2px] dark:bg-blue-500/20 dark:text-blue-100 dark:border-blue-400/70',
+    dotClass: 'bg-[#1B365D] dark:bg-blue-400',
   },
   keyword: {
     category: 'keyword',
     label: 'คำสำคัญ / วลีเน้น',
     shortLabel: 'คำสำคัญ',
     chipClass:
-      'bg-emerald-50/90 text-emerald-900 border-emerald-300/80 dark:bg-emerald-950/35 dark:text-emerald-200 dark:border-emerald-700/60',
+      'bg-[#E1ECE3] text-[#1E452B] border-[#A2BEA8] dark:bg-emerald-950/35 dark:text-emerald-200 dark:border-emerald-700/60',
     markClass:
-      'bg-emerald-100/70 text-emerald-950 border-b-2 border-emerald-400/90 px-1 rounded-[4px] dark:bg-emerald-500/18 dark:text-emerald-100 dark:border-emerald-400/65',
-    dotClass: 'bg-emerald-500 dark:bg-emerald-400',
+      'bg-[#D7E9DB] text-[#112A19] border-b-2 border-[#3A784E] px-1 rounded-[2px] dark:bg-emerald-500/20 dark:text-emerald-100 dark:border-emerald-400/70',
+    dotClass: 'bg-[#2B593B] dark:bg-emerald-400',
   },
 };
 

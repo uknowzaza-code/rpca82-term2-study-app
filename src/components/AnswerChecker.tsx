@@ -6,10 +6,14 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardCheck,
+  Clock,
   FileText,
   Flame,
   KeyRound,
   Loader2,
+  Pause,
+  Play,
+  RotateCcw,
   Sparkles,
   XCircle,
 } from 'lucide-react';
@@ -41,12 +45,12 @@ const TIER_META: Record<
   { label: string; badgeClass: string }
 > = {
   excellent: {
-    label: 'ดีเยี่ยม — พร้อมสอบ',
+    label: 'ดีเยี่ยม: พร้อมสอบ',
     badgeClass:
       'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/25',
   },
   pass: {
-    label: 'ผ่านเกณฑ์ — ควรเกลาถ้อยคำเพิ่ม',
+    label: 'ผ่านเกณฑ์: เติมถ้อยคำอีกนิดจะครบ',
     badgeClass:
       'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25',
   },
@@ -94,6 +98,34 @@ export function AnswerChecker({
     correctIndex: number;
     explanation: string;
   } | null>(null);
+
+  const [timerPresetMin, setTimerPresetMin] = useState<number>(20);
+  const [secondsLeft, setSecondsLeft] = useState<number>(20 * 60);
+  const [timerRunning, setTimerRunning] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerRunning]);
+
+  const handleSelectTimerPreset = (minutes: number) => {
+    setTimerPresetMin(minutes);
+    setSecondsLeft(minutes * 60);
+    setTimerRunning(false);
+  };
+
+  const formattedTimer = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(
+    secondsLeft % 60,
+  ).padStart(2, '0')}`;
 
   useEffect(() => {
     if (selectedItemId && questions.some((q) => q.id === selectedItemId)) {
@@ -349,6 +381,77 @@ export function AnswerChecker({
             </h3>
             <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] font-legal text-[15px] sm:text-base text-[var(--text-primary)] whitespace-pre-line">
               {activeQuestion.prompt}
+            </div>
+
+            {/* Timed Exam Practice Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] mr-1">
+                  <Clock className="w-3.5 h-3.5 text-[var(--signal-primary)]" />
+                  <span>จับเวลาสอบจริง:</span>
+                </span>
+                {[15, 20, 30, 45].map((min) => (
+                  <button
+                    key={min}
+                    type="button"
+                    onClick={() => handleSelectTimerPreset(min)}
+                    className={`tnum px-2 py-1 rounded-[var(--r-sm)] text-[11px] font-medium border transition-colors cursor-pointer ${
+                      timerPresetMin === min
+                        ? 'bg-[var(--signal-subtle)] border-[var(--signal-primary)]/40 text-[var(--signal-text)]'
+                        : 'bg-[var(--bg-card)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {min} น.
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span
+                  className={`tnum px-2.5 py-1 rounded-[var(--r-sm)] text-xs font-bold border ${
+                    secondsLeft === 0
+                      ? 'bg-rose-500/15 border-rose-500/35 text-rose-700 dark:text-rose-300'
+                      : secondsLeft <= 120 && timerRunning
+                        ? 'bg-amber-500/15 border-amber-500/35 text-amber-800 dark:text-amber-300'
+                        : 'bg-[var(--bg-tray)] border-[var(--border-subtle)] text-[var(--text-primary)]'
+                  }`}
+                >
+                  {secondsLeft === 0 ? 'หมดเวลา 00:00' : formattedTimer}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (secondsLeft === 0) {
+                      setSecondsLeft(timerPresetMin * 60);
+                    }
+                    setTimerRunning((prev) => !prev);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border-medium)] text-xs font-medium text-[var(--text-primary)] cursor-pointer"
+                >
+                  {timerRunning ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>พัก</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5" />
+                      <span>เริ่มจับเวลา</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTimerRunning(false);
+                    setSecondsLeft(timerPresetMin * 60);
+                  }}
+                  aria-label="รีเซ็ตเวลา"
+                  className="p-1.5 rounded-[var(--r-sm)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -613,15 +716,45 @@ export function AnswerChecker({
                 </div>
               )}
 
-              {/* Collapsible Model Answer */}
+              {/* Collapsible Model Answer with Mark-by-Mark Rubric Sidebar */}
               {showModelAnswer && (
-                <div className="p-5 rounded-[var(--r-panel)] bg-amber-500/10 border border-amber-500/25 space-y-2">
-                  <div className="text-xs font-bold text-amber-950 dark:text-amber-200">
-                    ธงคำตอบมาตรฐาน (Model Answer)
+                <div className="grid grid-cols-1 2xl:grid-cols-12 gap-4 items-start">
+                  <div className="2xl:col-span-7 p-5 rounded-[var(--r-panel)] bg-amber-500/10 border border-amber-500/25 space-y-2">
+                    <div className="text-xs font-bold text-amber-950 dark:text-amber-200">
+                      ธงคำตอบมาตรฐาน (Model Answer)
+                    </div>
+                    <p className="font-legal text-sm sm:text-base text-[var(--text-primary)] whitespace-pre-line leading-relaxed">
+                      {activeQuestion.modelAnswer}
+                    </p>
                   </div>
-                  <p className="font-legal text-sm sm:text-base text-[var(--text-primary)] whitespace-pre-line">
-                    {activeQuestion.modelAnswer}
-                  </p>
+
+                  {activeQuestion.rubric.length > 0 && (
+                    <aside className="2xl:col-span-5 p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] space-y-2.5">
+                      <div className="text-xs font-bold text-[var(--text-primary)]">
+                        สัดส่วนคะแนนตามประเด็น (Rubric 100%)
+                      </div>
+                      <ul className="space-y-2">
+                        {activeQuestion.rubric.map((point) => (
+                          <li
+                            key={point.id}
+                            className="p-3 rounded-[var(--r-tile)] bg-[var(--bg-card)] border border-[var(--border-subtle)] space-y-1"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                                {point.label}
+                              </span>
+                              <span className="tnum shrink-0 px-2 py-0.5 rounded-[var(--r-sm)] text-[10px] font-bold bg-[var(--signal-subtle)] text-[var(--signal-text)]">
+                                น้ำหนัก {point.weight}%
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                              {point.explanation}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </aside>
+                  )}
                 </div>
               )}
             </div>
@@ -697,7 +830,7 @@ export function AnswerChecker({
                       <>
                         <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                         <span className="text-rose-900 dark:text-rose-200">
-                          ยังไม่ถูก — คำตอบที่ถูกคือข้อ{' '}
+                          ยังไม่ถูก: คำตอบที่ถูกคือข้อ{' '}
                           {CHOICE_PREFIXES[mcqResult.correctIndex] ??
                             mcqResult.correctIndex + 1}
                         </span>

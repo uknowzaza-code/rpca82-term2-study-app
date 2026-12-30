@@ -41,6 +41,83 @@ export function SpringCounter({
   return <span className={`tnum ${className}`}>{display}</span>;
 }
 
+/**
+ * Custom engraved RPCA 82 Legal Seal crest (inline SVG, crisp architectural linework).
+ */
+export function RpcaSealMark({ className = 'w-9 h-9' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect
+        x="1.5"
+        y="1.5"
+        width="37"
+        height="37"
+        rx="2.5"
+        fill="var(--signal-primary)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <rect
+        x="4.5"
+        y="4.5"
+        width="31"
+        height="31"
+        rx="1.5"
+        stroke="var(--text-inverse)"
+        strokeOpacity="0.45"
+        strokeWidth="0.9"
+      />
+      {/* Engraved Balance Scale */}
+      <line
+        x1="20"
+        y1="9"
+        x2="20"
+        y2="29"
+        stroke="var(--text-inverse)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <line
+        x1="12"
+        y1="14"
+        x2="28"
+        y2="14"
+        stroke="var(--text-inverse)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 14L9.2 21.5H14.8L12 14Z"
+        stroke="var(--text-inverse)"
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M28 14L25.2 21.5H30.8L28 14Z"
+        stroke="var(--text-inverse)"
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+      <line
+        x1="15.5"
+        y1="29"
+        x2="24.5"
+        y2="29"
+        stroke="var(--text-inverse)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <circle cx="20" cy="10.2" r="1.4" fill="var(--text-inverse)" />
+    </svg>
+  );
+}
+
 export interface RubberTabItem<T extends string = string> {
   id: T;
   label: string;
@@ -67,7 +144,7 @@ interface PillRect {
 }
 
 /**
- * Segmented tab switcher with a rubber-band sliding pill indicator powered by
+ * Architectural segmented tab switcher with a rubber-band sliding plate powered by
  * dual-edge D3 Motion springs (`lead` + `trail`).
  */
 export function RubberTabs<T extends string>({
@@ -265,12 +342,12 @@ export function RubberTabs<T extends string>({
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`relative inline-flex flex-wrap items-center gap-1 p-1 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] ${className}`}
+      className={`relative inline-flex flex-wrap items-center gap-1 p-1 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-medium)] ${className}`}
     >
       {pillRect.ready && pillRect.width > 0 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 rounded-[var(--r-tile)] bg-[var(--bg-card)] border border-[var(--border-medium)] shadow-xs"
+          className="pointer-events-none absolute top-0 left-0 rounded-[var(--r-tile)] bg-[var(--bg-card)] border border-[var(--border-strong)]"
           style={{
             transform: `translate3d(${pillRect.left}px, ${pillRect.top}px, 0)`,
             width: `${pillRect.width}px`,
@@ -300,7 +377,7 @@ export function RubberTabs<T extends string>({
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={`relative z-10 inline-flex items-center gap-2 rounded-[var(--r-tile)] font-medium transition-colors cursor-pointer ${padClass} ${
               isActive
-                ? 'text-[var(--text-primary)]'
+                ? 'text-[var(--text-primary)] font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -308,7 +385,7 @@ export function RubberTabs<T extends string>({
               <Icon
                 className={`w-3.5 h-3.5 shrink-0 transition-colors ${
                   isActive
-                    ? 'text-[var(--signal-primary)]'
+                    ? 'text-[var(--accent-crimson)]'
                     : 'text-[var(--text-muted)]'
                 }`}
               />
@@ -316,7 +393,7 @@ export function RubberTabs<T extends string>({
             <span>{tab.label}</span>
             {typeof tab.count === 'number' && (
               <span
-                className={`tnum px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                className={`tnum px-1.5 py-0.25 rounded-[var(--r-sm)] text-[11px] font-mono font-semibold ${
                   isActive
                     ? 'bg-[var(--signal-subtle)] text-[var(--signal-text)]'
                     : 'bg-[var(--bg-hover)] text-[var(--text-muted)]'
@@ -326,7 +403,7 @@ export function RubberTabs<T extends string>({
               </span>
             )}
             {tab.badge && (
-              <span className="tnum px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">
+              <span className="tnum px-1.5 py-0.25 rounded-[var(--r-sm)] text-[10px] font-mono font-semibold bg-[var(--accent-crimson-subtle)] text-[var(--accent-crimson-text)] border border-[var(--accent-crimson)]/35">
                 {tab.badge}
               </span>
             )}
@@ -345,7 +422,7 @@ export interface ThemeToggleProps {
 }
 
 /**
- * Light (Warm Paper) / Dark (Quiet Studio Charcoal) theme toggle button.
+ * Light (Archival Paper) / Dark (Night Chambers) theme toggle button.
  */
 export function ThemeToggle({
   theme,
@@ -360,19 +437,19 @@ export function ThemeToggle({
       type="button"
       onClick={onToggle}
       aria-pressed={isDark}
-      aria-label={isDark ? 'สลับเป็นโหมดสว่าง (Warm Paper)' : 'สลับเป็นโหมดมืด (Charcoal)'}
-      title={isDark ? 'โหมดสว่าง (Warm Paper)' : 'โหมดมืด (Studio Charcoal)'}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--r-tile)] border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium transition-colors cursor-pointer ${className}`}
+      aria-label={isDark ? 'สลับเป็นโหมดสว่าง (กระดาษถนอมสายตา)' : 'สลับเป็นโหมดมืด (ห้องอ่านกลางคืน)'}
+      title={isDark ? 'โหมดสว่าง (Archival Paper)' : 'โหมดมืด (Night Chambers)'}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--r-tile)] border border-[var(--border-medium)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium transition-colors cursor-pointer ${className}`}
     >
       <span className="relative w-4 h-4 flex items-center justify-center">
         <Sun
           className={`w-4 h-4 absolute transition-all duration-200 ${
-            isDark ? 'opacity-0 scale-75 rotate-45' : 'opacity-100 scale-100 rotate-0 text-amber-600'
+            isDark ? 'opacity-0 scale-75 rotate-45' : 'opacity-100 scale-100 rotate-0 text-[var(--accent-brass)]'
           }`}
         />
         <Moon
           className={`w-4 h-4 absolute transition-all duration-200 ${
-            isDark ? 'opacity-100 scale-100 rotate-0 text-blue-400' : 'opacity-0 scale-75 -rotate-45'
+            isDark ? 'opacity-100 scale-100 rotate-0 text-[var(--signal-primary)]' : 'opacity-0 scale-75 -rotate-45'
           }`}
         />
       </span>
@@ -389,7 +466,7 @@ export interface FocusToggleProps {
 }
 
 /**
- * Focus Reading Mode toggle — collapses chrome and quiets distractions.
+ * Focus Reading Mode toggle : collapses chrome and quiets distractions.
  */
 export function FocusToggle({
   isFocusMode,
@@ -410,8 +487,8 @@ export function FocusToggle({
       title={isFocusMode ? 'ออกจากโหมดโฟกัส (Esc)' : 'โหมดโฟกัสการอ่าน'}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--r-tile)] border text-xs font-medium transition-colors cursor-pointer ${
         isFocusMode
-          ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)] border-transparent shadow-xs'
-          : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)] border-[var(--border-strong)]'
+          : 'bg-[var(--bg-card)] border-[var(--border-medium)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
       } ${className}`}
     >
       {isFocusMode ? (

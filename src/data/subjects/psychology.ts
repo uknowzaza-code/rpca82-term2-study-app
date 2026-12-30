@@ -24,6 +24,8 @@ export const psychologySubject: SubjectData = {
     'เอกสารประกอบการเรียนจิตวิทยาและการสื่อสาร2569.pdf',
     'แนะนำวิชาจิตวิทยาการสื่อสารให้นร.pdf',
     'ความผิดปกติทางจิตกับอาชญากรรม.pdf',
+    'ความผิดปกติทางจิตกับอาชญากรรม2.pdf',
+    'ทบทวนจิตวิทยาให้นร.pdf',
   ],
   conceptSummary: {
     overview:
@@ -103,9 +105,9 @@ export const psychologySubject: SubjectData = {
           'การสื่อสารที่มีประสิทธิภาพอาศัยกฎ 7-38-55 การฟังเชิงรุก และหน้าต่างโจแฮรี่ เมื่อเกิดวิกฤตต้องเดินตามบันได 5 ขั้นห้ามข้ามขั้น ส่วนงานสายตรวจใช้ Verbal Judo 5 ขั้นและเทคนิคสื่อสารลดแรงต้านก่อนใช้กำลัง',
         keyPoints: [
           'หลักสื่อสาร: Mehrabian 7% คำพูด - 38% น้ำเสียง - 55% ภาษากาย; คำชื่นชมที่ดี (Affirmation) ต้องชัดเจน จริงใจ และเน้นความพยายาม; หน้าต่างโจแฮรี่ (Open, Blind, Secret, Unknown)',
-          'เจรจาวิกฤต 5 ขั้น (Behavioral Change Stairway Model — ห้ามข้ามขั้น): Active Listening -> Empathy (เข้าใจไม่ใช่สงสาร) -> Rapport (ฉันมิตร/ปรับกรอบบวก) -> Influence (ร่วมหาทางออก) -> Behavioral Change',
+          'เจรจาวิกฤต 5 ขั้น (Behavioral Change Stairway Model : ห้ามข้ามขั้น): Active Listening -> Empathy (เข้าใจไม่ใช่สงสาร) -> Rapport (ฉันมิตร/ปรับกรอบบวก) -> Influence (ร่วมหาทางออก) -> Behavioral Change',
           'Verbal Judo 5 ขั้นของ George Thompson: Ask (ขอดีๆ) -> Set Context (อธิบายเหตุผล) -> Provide Options (ทางเลือก 2 ทาง ชี้ผลดีผลเสีย) -> Confirm (ถามโอกาสเปลี่ยนใจ) -> Act (ปฏิบัติตามหน้าที่) + ตรวจสอบทางเลือกด้วย Publicity Test',
-          'Thomas-Kilmann 5 รูปแบบ: Competing (เผชิญหน้า), Accommodating (ปรับตัว/ยอมตาม), Compromising (ประนีประนอม), Collaborating (ร่วมมือ — ดีสุดแต่ใช้เวลา), Avoiding (หลีกเลี่ยง); และ 4 หลัก Fisher & Ury (แยกคนออกจากปัญหา, เน้นผลประโยชน์ไม่เน้นจุดยืน, สร้างทางเลือก, ยึดเกณฑ์กลาง)',
+          'Thomas-Kilmann 5 รูปแบบ: Competing (เผชิญหน้า), Accommodating (ปรับตัว/ยอมตาม), Compromising (ประนีประนอม), Collaborating (ร่วมมือ : ดีสุดแต่ใช้เวลา), Avoiding (หลีกเลี่ยง); และ 4 หลัก Fisher & Ury (แยกคนออกจากปัญหา, เน้นผลประโยชน์ไม่เน้นจุดยืน, สร้างทางเลือก, ยึดเกณฑ์กลาง)',
         ],
         flowSteps: [
           {
@@ -1002,6 +1004,35 @@ export const psychologySubject: SubjectData = {
         },
       ],
       sourceFile: 'ความผิดปกติทางจิตกับอาชญากรรม.pdf',
+    },
+    {
+      id: 'psy-drv-q2',
+      subjectId: 'psychology',
+      type: 'mcq',
+      examTag: 'course',
+      title: 'ทบทวน 13 บท (ข้อสอบ 65 ข้อ): Procedural Justice, Negative Inquiry และ Benevolent Prejudice',
+      prompt:
+        'ตามเอกสาร "ทบทวนจิตวิทยาและการสื่อสารในงานตำรวจ 13 บท" (แนวสอบปรนัย 65 ข้อ บทละ 5 ข้อ) ข้อใดกล่าวถูกต้อง?',
+      relatedProvisions: ['ทบทวนจิตวิทยาและการสื่อสารในงานตำรวจ 13 บท (อัปเดต 30 ธ.ค. 2569)'],
+      choices: [
+        'ความยุติธรรมเชิงกระบวนการ (Procedural Justice) ใช้เฉพาะกับผู้เสียหาย ไม่จำเป็นต้องใช้กับผู้ต้องหา',
+        'เมื่อถูกประชาชนวิจารณ์กว้างๆ ว่า "ทำงานชุ่ย" ควรใช้ Negative Inquiry ถามขอรายละเอียดโดยไม่ตอบโต้; ส่วนการไม่มอบหมายงานป้องกันปราบปรามให้ตำรวจหญิงเพราะเป็นห่วงความปลอดภัยจัดเป็นอคติแบบมีเมตตา (Benevolent Prejudice)',
+        'การตั้งคำถามขึ้นต้นด้วย "ทำไม" เช่น "ทำไมไม่ขัดขืน" ช่วยลดความรู้สึกถูกตำหนิของผู้เสียหายได้ดีที่สุด',
+        'หลักคิดสองระบบของ Daniel Kahneman ระบุว่าระบบที่ 1 คือการคิดวิเคราะห์ไตร่ตรองอย่างช้าๆ',
+      ],
+      correctChoiceIndex: 1,
+      modelAnswer:
+        'เฉลย ข. Negative Inquiry คือการถามขอรายละเอียดต่อคำวิจารณ์ที่ไม่ชัดเจนโดยไม่ตอบโต้ ("ไม่ทราบว่าผมทำงานไม่ดีตรงไหนครับ") และ Benevolent Prejudice คือความหวังดีที่กลับจำกัดโอกาส/บทบาทของอีกฝ่าย ส่วน Procedural Justice (Respect, Voice, Neutrality, Trustworthiness) ต้องปฏิบัติกับทุกคนแม้แต่ผู้กระทำผิด, ควรเลี่ยงคำถาม "ทำไม", และระบบที่ 1 ของ Kahneman คือการคิดเร็วอัตโนมัติ (ระบบที่ 2 คือการไตร่ตรอง)',
+      rubric: [
+        {
+          id: 'psy-drv-q2-r1',
+          label: 'แยก Negative Inquiry, Benevolent Prejudice, Procedural Justice 4 หลัก และ Kahneman System 1/2',
+          keywords: ['Negative Inquiry', 'Benevolent Prejudice', 'Procedural Justice'],
+          weight: 100,
+          explanation: 'ตรงตามเอกสารทบทวนจิตวิทยาให้นร.pdf บทที่ 1-3 (30 ธ.ค. 2569)',
+        },
+      ],
+      sourceFile: 'ทบทวนจิตวิทยาให้นร.pdf',
     },
   ],
   flashcards: [

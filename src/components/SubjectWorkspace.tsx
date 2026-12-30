@@ -11,7 +11,12 @@ import {
   Scale,
   Search,
 } from 'lucide-react';
-import type { CardProgress, SubjectData, UserStudyState } from '../types/study';
+import type {
+  CardProgress,
+  SubjectData,
+  TopicConfidence,
+  UserStudyState,
+} from '../types/study';
 import { isCardDue } from '../utils/spacedRepetition';
 import { AnswerChecker } from './AnswerChecker';
 import { DikaExplorer } from './DikaExplorer';
@@ -20,6 +25,7 @@ import { RubberTabs, SpringCounter } from './MotionPrimitives';
 import { StatuteViewer } from './StatuteViewer';
 import { SummaryStudio } from './SummaryStudio';
 import {
+  getSubjectCatalogCode,
   getSubjectIcon,
   getSubjectTheme,
   type SubjectTabId,
@@ -41,6 +47,7 @@ interface SubjectWorkspaceProps {
   onRemoveCustomHighlight: (id: string, phrase: string) => void;
   onSaveCardProgress: (cardId: string, progress: CardProgress) => void;
   onSaveQuizScore: (questionId: string, scorePercent: number) => void;
+  onSetTopicConfidence: (sectionId: string, level: TopicConfidence) => void;
   onOpenSettings: () => void;
 }
 
@@ -100,6 +107,7 @@ export function SubjectWorkspace({
   onRemoveCustomHighlight,
   onSaveCardProgress,
   onSaveQuizScore,
+  onSetTopicConfidence,
   onOpenSettings,
 }: SubjectWorkspaceProps) {
   const [sourceFilter, setSourceFilter] = useState('');
@@ -182,13 +190,13 @@ export function SubjectWorkspace({
   return (
     <div className="space-y-5">
       {/* Subject Header Card */}
-      <header className="surface-card p-5 sm:p-6 space-y-4">
+      <header className={`surface-card border-t-[3px] ${theme.spineColor} p-5 sm:p-6 space-y-4`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <button
               type="button"
               onClick={onBackDashboard}
-              className="mt-0.5 p-2 rounded-[var(--r-tile)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 p-2 rounded-[var(--r-tile)] bg-[var(--bg-tray)] border border-[var(--border-medium)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
               aria-label="กลับหน้าภาพรวม"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -200,40 +208,45 @@ export function SubjectWorkspace({
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-tray)] border border-[var(--border-medium)] text-[var(--text-primary)]">
+                  {getSubjectCatalogCode(subject.id)}
+                </span>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${theme.badgeBg} ${theme.badgeText} ${theme.border}`}
+                  className={`px-2 py-0.5 rounded-[var(--r-sm)] text-[11px] font-semibold border ${theme.badgeBg} ${theme.badgeText} ${theme.border}`}
                 >
                   {subject.group === 'law'
                     ? 'กลุ่มกฎหมาย & งานสอบสวน'
                     : 'กลุ่มทฤษฎี & งานตำรวจ'}
                 </span>
-                <span className="text-xs font-medium text-[var(--text-muted)]">
-                  {subject.shortName}
-                </span>
+                {subject.conceptSummary && (
+                  <span className="tnum font-mono text-[11px] text-[var(--text-muted)]">
+                    ~{subject.conceptSummary.readingTimeMinutes} นาที
+                  </span>
+                )}
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+              <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
                 {subject.name}
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              <p className="font-legal text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                 {subject.description}
               </p>
             </div>
           </div>
 
-          {/* Mastery Mini Card */}
-          <div className="md:w-64 p-3.5 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] shrink-0 space-y-2">
+          {/* Mastery Mini Ledger */}
+          <div className="md:w-64 p-3.5 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-medium)] shrink-0 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-[var(--text-secondary)] font-medium">
                 จำตัวบทได้แล้ว
               </span>
-              <span className="tnum font-bold text-[var(--text-primary)]">
+              <span className="tnum font-mono font-bold text-[var(--text-primary)]">
                 {masteredCount}/{totalCount} (
                 <SpringCounter value={masteryPercent} suffix="%" />)
               </span>
             </div>
-            <div className="h-1.5 bg-[var(--bg-card)] rounded-full overflow-hidden border border-[var(--border-subtle)]">
+            <div className="h-1.5 bg-[var(--bg-card)] border border-[var(--border-subtle)] overflow-hidden">
               <div
-                className="h-full rounded-full transition-all duration-300 bg-[var(--signal-primary)]"
+                className={`h-full transition-all duration-300 ${theme.progressBar}`}
                 style={{ width: `${masteryPercent}%` }}
               />
             </div>
@@ -256,6 +269,8 @@ export function SubjectWorkspace({
         <SummaryStudio
           subject={subject}
           selectedItemId={selectedItemId}
+          topicConfidence={studyState.topicConfidence}
+          onSetTopicConfidence={onSetTopicConfidence}
           onJumpToTab={onChangeTab}
         />
       )}

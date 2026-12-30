@@ -267,18 +267,18 @@ export function MustMemorizeView({
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <section className="surface-card p-6 sm:p-7 space-y-5">
+      <section className="surface-dossier p-6 sm:p-7 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/12 text-amber-800 dark:text-amber-300 text-xs font-semibold">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-crimson-subtle)] text-[var(--accent-crimson-text)] border border-[var(--accent-crimson)]/35 font-mono text-[11px] font-bold uppercase tracking-wider">
               <Flame className="w-3.5 h-3.5" />
               <span>ชุดท่องเฉพาะกิจ • ออกสอบข้อเขียนแน่นอน</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
-              มาตราออกสอบแน่ๆ — วิ.อาญา 2
+            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
+              มาตราออกสอบแน่ๆ : วิ.อาญา 2
             </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              {MUST_MEMORIZE_SOURCE} • แยกเฉพาะ 32 มาตราวางหลักสำหรับข้อเขียนข้อที่ 1–3 พร้อมโหมดปิดคำ (Cloze) และโหมดท่องทีละมาตรา
+            <p className="font-legal text-sm text-[var(--text-secondary)]">
+              {MUST_MEMORIZE_SOURCE} • แยกเฉพาะ 32 มาตราวางหลักสำหรับข้อเขียนข้อที่ 1-3 พร้อมโหมดปิดคำ (Cloze) และโหมดท่องทีละมาตรา
             </p>
           </div>
 
@@ -352,7 +352,7 @@ export function MustMemorizeView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="relative flex-1 sm:w-52">
+            <label className="relative w-full sm:w-56 min-w-[200px] shrink-0">
               <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
@@ -443,7 +443,7 @@ export function MustMemorizeView({
                   <span className="text-[var(--text-muted)]">{currentDrill.subGroup}</span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
-                  {currentDrill.code} — {currentDrill.title}
+                  {currentDrill.code} : {currentDrill.title}
                 </h2>
               </div>
 

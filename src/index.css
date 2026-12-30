@@ -3,9 +3,10 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: "Prompt", "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Sarabun", ui-serif, Georgia, serif;
-  --font-display: "Plus Jakarta Sans", "Prompt", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "IBM Plex Sans Thai", "Noto Serif Thai", ui-serif, Georgia, serif;
+  --font-editorial: "Noto Serif Thai", "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: "Newsreader", "Noto Serif Thai", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -13,78 +14,107 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Warm Paper Light Mode */
-  --bg-app: #F7F7F5;
-  --bg-window: #F7F7F5;
-  --bg-tray: #EEEEEA;
-  --bg-card: #FFFFFF;
+  /* Modern Academic Editorial Light Mode (Archival Ivory Paper + Oxford Ink) */
+  --bg-app: #F3EFE4;
+  --bg-window: #F3EFE4;
+  --bg-tray: #E8E2D4;
+  --bg-card: #FFFDF7;
   --bg-elevated: #FFFFFF;
   --bg-input: #FFFFFF;
-  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-hover: rgba(20, 25, 34, 0.055);
 
-  /* Text */
-  --text-primary: #141416;
-  --text-secondary: #5C5C58;
-  --text-muted: #8B8B87;
-  --text-inverse: #FFFFFF;
+  /* Masthead Academic Ink Banner */
+  --bg-masthead: #13202E;
+  --text-masthead: #FAF6EC;
+  --text-masthead-muted: #D3DBE5;
+  --accent-gold: #C8A24A;
 
-  /* Borders */
-  --border-subtle: rgba(0, 0, 0, 0.06);
-  --border-medium: rgba(0, 0, 0, 0.12);
-  --border-strong: rgba(0, 0, 0, 0.2);
-  --border-focus: rgba(47, 91, 255, 0.55);
+  /* Crisp Editorial Ink (WCAG AAA) */
+  --text-primary: #14171E;
+  --text-secondary: #313742;
+  --text-muted: #575E6B;
+  --text-inverse: #FAF6EC;
 
-  /* Signal Royal Blue */
-  --signal-primary: #2F5BFF;
-  --signal-hover: #2448D8;
-  --signal-subtle: #EEF2FF;
-  --signal-text: #1E40AF;
+  /* Distinct Bookbinder Borders */
+  --border-subtle: #CFC8B8;
+  --border-medium: #9C9380;
+  --border-strong: #14171E;
+  --border-focus: #163B66;
 
-  /* Shadows */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -4px rgba(0, 0, 0, 0.05);
-  --shadow-modal: 0 16px 48px -12px rgba(0, 0, 0, 0.16);
+  /* Oxford Academic Navy & Seal Crimson */
+  --signal-primary: #163B66;
+  --signal-hover: #0E2B4D;
+  --signal-subtle: #E3ECF6;
+  --signal-text: #103259;
 
-  /* Concentric Radii */
-  --r-card: 24px;
-  --r-panel: 16px;
-  --r-tile: 12px;
-  --r-sm: 8px;
-  --r-pill: 9999px;
+  --accent-crimson: #94232A;
+  --accent-crimson-hover: #781B21;
+  --accent-crimson-subtle: #F7E6E7;
+  --accent-crimson-text: #7F1D23;
+
+  --accent-brass: #8A6216;
+  --accent-brass-subtle: #F5ECD8;
+  --accent-brass-text: #6E4C0E;
+
+  /* Sharp Bookbinder Offset Shadows */
+  --shadow-card: 2px 2px 0 rgba(20, 23, 30, 0.09);
+  --shadow-modal: 6px 6px 0 rgba(20, 23, 30, 0.2);
+
+  /* Architectural Print Radii */
+  --r-card: 2px;
+  --r-panel: 2px;
+  --r-tile: 2px;
+  --r-sm: 2px;
+  --r-pill: 2px;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Quiet Studio Charcoal Dark Mode (zero blue tint) */
-  --bg-app: #09090B;
-  --bg-window: #0F0F12;
-  --bg-tray: #111114;
-  --bg-card: #141417;
-  --bg-elevated: #1C1C20;
-  --bg-input: #101014;
-  --bg-hover: rgba(255, 255, 255, 0.06);
+  /* Night Reading Room Dark Mode (Warm Obsidian Desk & High-Contrast Parchment Ink) */
+  --bg-app: #12110E;
+  --bg-window: #12110E;
+  --bg-tray: #1D1B16;
+  --bg-card: #191713;
+  --bg-elevated: #23201A;
+  --bg-input: #141310;
+  --bg-hover: rgba(246, 241, 230, 0.07);
 
-  /* Text */
-  --text-primary: #F4F4F5;
-  --text-secondary: #9095A2;
-  --text-muted: #5A6070;
-  --text-inverse: #FFFFFF;
+  --bg-masthead: #0E1721;
+  --text-masthead: #F7F2E7;
+  --text-masthead-muted: #D5DCE6;
+  --accent-gold: #DFBA64;
 
-  /* Borders */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-medium: rgba(255, 255, 255, 0.14);
-  --border-strong: #27272A;
-  --border-focus: rgba(59, 130, 246, 0.6);
+  /* High-Contrast Warm Parchment Ink (WCAG AAA on Warm Obsidian) */
+  --text-primary: #F6F1E6;
+  --text-secondary: #D7D0C2;
+  --text-muted: #AEA696;
+  --text-inverse: #12110E;
 
-  /* Signal Royal Blue */
-  --signal-primary: #2563EB;
-  --signal-hover: #1D4ED8;
-  --signal-subtle: rgba(37, 99, 235, 0.15);
-  --signal-text: #93C5FD;
+  /* Distinct Warm Brass-Charcoal Hairlines */
+  --border-subtle: #3B362D;
+  --border-medium: #5F5749;
+  --border-strong: #DFBA64;
+  --border-focus: #8AB3E3;
 
-  /* Shadows */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 28px -6px rgba(0, 0, 0, 0.55);
-  --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.78);
+  /* Oxford Steel Navy & Warm Crimson */
+  --signal-primary: #8AB3E3;
+  --signal-hover: #A2C4EC;
+  --signal-subtle: rgba(138, 179, 227, 0.18);
+  --signal-text: #C9DEF5;
+
+  --accent-crimson: #E67A82;
+  --accent-crimson-hover: #F0939A;
+  --accent-crimson-subtle: rgba(230, 122, 130, 0.18);
+  --accent-crimson-text: #F7B4B9;
+
+  --accent-brass: #DFBA64;
+  --accent-brass-subtle: rgba(223, 186, 100, 0.16);
+  --accent-brass-text: #F0D38C;
+
+  /* Crisp Offset Shadows */
+  --shadow-card: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  --shadow-modal: 6px 6px 0 rgba(0, 0, 0, 0.78);
 }
 
 @layer base {
@@ -97,9 +127,20 @@
 
   body {
     background-color: var(--bg-app);
+    background-image:
+      radial-gradient(rgba(20, 23, 30, 0.045) 0.75px, transparent 0.75px),
+      linear-gradient(180deg, rgba(200, 162, 74, 0.03) 0%, transparent 240px);
+    background-size: 18px 18px, 100% 100%;
     color: var(--text-primary);
     transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
       color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-theme="dark"] body {
+    background-image:
+      radial-gradient(rgba(223, 186, 100, 0.05) 0.75px, transparent 0.75px),
+      linear-gradient(180deg, rgba(223, 186, 100, 0.035) 0%, transparent 260px);
+    background-size: 20px 20px, 100% 100%;
   }
 
   ::selection {
@@ -118,11 +159,17 @@
   }
 }
 
-/* Thai reading comfort: zero negative tracking, calm 1.8 line-height */
+/* Editorial Serif for Masthead, Headings, and Statutory Titles */
+.font-editorial {
+  font-family: var(--font-editorial);
+  letter-spacing: -0.01em;
+}
+
+/* Thai reading comfort: zero negative tracking, calm 1.85 line-height */
 .font-legal {
   font-family: var(--font-serif);
   letter-spacing: 0;
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
 /* Numeric stability for animated counters, percentages, and indices */
@@ -137,23 +184,40 @@
   letter-spacing: -0.02em;
 }
 
-/* Surface helpers matching D3 Motion tokens */
+/* Architectural Monograph Surfaces */
 .surface-card {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-dossier {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--border-strong);
   border-radius: var(--r-card);
   box-shadow: var(--shadow-card);
 }
 
 .surface-panel {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-medium);
   border-radius: var(--r-panel);
 }
 
 .surface-tray {
   background-color: var(--bg-tray);
   border: 1px solid var(--border-subtle);
+}
+
+/* Subtle fine tactile grain overlay for editorial masthead */
+.editorial-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+.editorial-rule-top {
+  border-top: 2px solid var(--border-strong);
 }
 
 /* 3D Flashcard perspective utilities */

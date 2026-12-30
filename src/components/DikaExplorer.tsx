@@ -5,7 +5,6 @@ import {
   Filter,
   Scale,
   Search,
-  Sparkles,
   Star,
   Tag,
 } from 'lucide-react';
@@ -244,30 +243,63 @@ export function DikaExplorer({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Structured FIDS Breakdown (Facts, Issues, Decision, Significance) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] space-y-1.5">
-                    <div className="text-xs font-bold text-[var(--text-secondary)]">
-                      ข้อเท็จจริง
+                    <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+                      <span className="w-5 h-5 rounded-[6px] bg-[var(--bg-card)] border border-[var(--border-medium)] text-[11px] font-bold flex items-center justify-center text-[var(--text-primary)]">
+                        F
+                      </span>
+                      <span>ข้อเท็จจริง (Facts)</span>
                     </div>
                     <p className="font-legal text-sm text-[var(--text-primary)] whitespace-pre-line">
                       {dika.facts}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-[var(--r-panel)] bg-[var(--signal-subtle)]/55 border border-[var(--border-subtle)] space-y-1.5">
-                    <div className="text-xs font-bold text-[var(--signal-text)]">
-                      คำวินิจฉัย / หลักกฎหมาย
+                  <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+                      <span className="w-5 h-5 rounded-[6px] bg-[var(--bg-card)] border border-[var(--border-medium)] text-[11px] font-bold flex items-center justify-center text-[var(--text-primary)]">
+                        I
+                      </span>
+                      <span>ประเด็นและมาตราที่วินิจฉัย (Issues)</span>
                     </div>
-                    <p className="font-legal text-sm text-[var(--text-primary)] whitespace-pre-line">
-                      {dika.ruling}
+                    <p className="font-legal text-sm text-[var(--text-primary)]">
+                      {dika.title}
                     </p>
+                    {dika.relatedProvisions.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {dika.relatedProvisions.map((code) => (
+                          <span
+                            key={code}
+                            className="tnum px-2 py-0.5 rounded-[var(--r-sm)] text-[11px] font-medium bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                          >
+                            {code}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
+                <div className="p-4 rounded-[var(--r-panel)] bg-[var(--signal-subtle)]/55 border border-[var(--border-subtle)] space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[var(--signal-text)]">
+                    <span className="w-5 h-5 rounded-[6px] bg-[var(--signal-primary)] text-[var(--text-inverse)] text-[11px] font-bold flex items-center justify-center">
+                      D
+                    </span>
+                    <span>คำวินิจฉัยศาลฎีกา (Decision)</span>
+                  </div>
+                  <p className="font-legal text-sm text-[var(--text-primary)] whitespace-pre-line">
+                    {dika.ruling}
+                  </p>
+                </div>
+
                 <div className="p-4 rounded-[var(--r-panel)] bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5">
-                  <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <span className="w-5 h-5 rounded-[6px] bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    S
+                  </span>
                   <div className="text-xs sm:text-sm text-emerald-950 dark:text-emerald-100 font-legal">
-                    <span className="font-sans font-bold">จุดเน้นเข้าห้องสอบ: </span>
+                    <span className="font-sans font-bold">หลักที่นำไปใช้ในห้องสอบ (Significance): </span>
                     {dika.keyTakeaway}
                   </div>
                 </div>

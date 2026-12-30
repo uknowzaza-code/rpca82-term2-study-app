@@ -11,6 +11,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans-thai": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "@fontsource/newsreader": "^6.0.3",
+    "@fontsource/noto-serif-thai": "^6.0.1",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

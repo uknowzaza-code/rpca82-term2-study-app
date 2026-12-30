@@ -31,15 +31,24 @@ function getSafeStorage(): Storage | null {
 
 function readStoredTheme(): ThemeMode {
   const storage = getSafeStorage();
-  if (!storage) {
-    return 'light';
+  if (storage) {
+    try {
+      const raw = storage.getItem(THEME_STORAGE_KEY);
+      if (raw === 'dark' || raw === 'light') {
+        return raw;
+      }
+    } catch {
+      // Fall through to system preference check.
+    }
   }
-  try {
-    const raw = storage.getItem(THEME_STORAGE_KEY);
-    return raw === 'dark' || raw === 'light' ? raw : 'light';
-  } catch {
-    return 'light';
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  ) {
+    return 'dark';
   }
+  return 'light';
 }
 
 function applyDocumentTheme(theme: ThemeMode): void {
@@ -74,15 +83,23 @@ export function useTheme(): UseThemeResult {
 
   const setTheme = useCallback(
     (next: ThemeMode | ((prev: ThemeMode) => ThemeMode)) => {
-      setThemeState((prev) =>
-        typeof next === 'function' ? next(prev) : next,
-      );
+      setThemeState((prev) => {
+        const resolved = typeof next === 'function' ? next(prev) : next;
+        applyDocumentTheme(resolved);
+        persistTheme(resolved);
+        return resolved;
+      });
     },
     [],
   );
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setThemeState((prev) => {
+      const resolved = prev === 'light' ? 'dark' : 'light';
+      applyDocumentTheme(resolved);
+      persistTheme(resolved);
+      return resolved;
+    });
   }, []);
 
   return {
