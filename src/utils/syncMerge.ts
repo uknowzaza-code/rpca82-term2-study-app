@@ -1,6 +1,7 @@
 import type {
   CardProgress,
   MockExamRecord,
+  PracticeQuestion,
   SubjectId,
   TopicConfidence,
   UserStudyState,
@@ -162,6 +163,16 @@ export function mergeStudyStates(
     .sort((a, b) => b.completedAt - a.completedAt)
     .slice(0, 50);
 
+  // Custom AI questions: deduplicate by id, keep both devices' generated cases (max 60)
+  const customQuestionMap = new Map<string, PracticeQuestion>();
+  for (const q of [
+    ...(remote.customQuestions ?? []),
+    ...(local.customQuestions ?? []),
+  ]) {
+    customQuestionMap.set(q.id, q);
+  }
+  const customQuestions = Array.from(customQuestionMap.values()).slice(0, 60);
+
   // Last visited: pick more recent timestamp
   const lv = local.lastVisited;
   const rv = remote.lastVisited;
@@ -183,6 +194,7 @@ export function mergeStudyStates(
     examChecklistIds,
     examDates,
     mockExamHistory,
+    customQuestions,
     ...(lastVisited ? { lastVisited } : {}),
     updatedAt: Math.max(localTs, remoteTs, Date.now()),
   };

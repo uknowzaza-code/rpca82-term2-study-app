@@ -2,6 +2,9 @@ import type {
   CardProgress,
   LastVisitedLocation,
   MockExamRecord,
+  PracticeQuestion,
+  RubricPoint,
+  StatuteFactMapping,
   StudyWorkspaceTab,
   SubjectId,
   TopicConfidence,
@@ -80,6 +83,7 @@ function createDefaultStudyState(): UserStudyState {
     examChecklistIds: [],
     examDates: {},
     mockExamHistory: [],
+    customQuestions: [],
   };
 }
 
@@ -291,6 +295,84 @@ function toMockExamHistory(value: unknown): MockExamRecord[] {
   return records.slice(0, 50);
 }
 
+function toCustomQuestions(value: unknown): PracticeQuestion[] {
+  if (!Array.isArray(value)) return [];
+  const out: PracticeQuestion[] = [];
+  for (const item of value) {
+    if (!isPlainRecord(item)) continue;
+    if (
+      typeof item.id !== 'string' ||
+      typeof item.subjectId !== 'string' ||
+      !VALID_SUBJECT_IDS.has(item.subjectId as SubjectId) ||
+      (item.type !== 'essay' && item.type !== 'mcq') ||
+      typeof item.title !== 'string' ||
+      typeof item.prompt !== 'string' ||
+      typeof item.modelAnswer !== 'string'
+    ) {
+      continue;
+    }
+
+    const rubric: RubricPoint[] = Array.isArray(item.rubric)
+      ? item.rubric
+          .filter(isPlainRecord)
+          .filter(
+            (r) =>
+              typeof r.id === 'string' &&
+              typeof r.label === 'string' &&
+              typeof r.weight === 'number' &&
+              typeof r.explanation === 'string',
+          )
+          .map((r) => ({
+            id: r.id as string,
+            label: r.label as string,
+            keywords: toStringArray(r.keywords),
+            weight: r.weight as number,
+            explanation: r.explanation as string,
+          }))
+      : [];
+
+    const statuteMappings: StatuteFactMapping[] | undefined = Array.isArray(
+      item.statuteMappings,
+    )
+      ? item.statuteMappings
+          .filter(isPlainRecord)
+          .filter(
+            (m) =>
+              typeof m.provisionCode === 'string' &&
+              typeof m.factQuote === 'string' &&
+              typeof m.reason === 'string',
+          )
+          .map((m) => ({
+            provisionCode: m.provisionCode as string,
+            factQuote: m.factQuote as string,
+            reason: m.reason as string,
+            isCore: typeof m.isCore === 'boolean' ? m.isCore : true,
+          }))
+      : undefined;
+
+    out.push({
+      id: item.id,
+      subjectId: item.subjectId as SubjectId,
+      type: item.type,
+      title: item.title,
+      prompt: item.prompt,
+      relatedProvisions: toStringArray(item.relatedProvisions),
+      modelAnswer: item.modelAnswer,
+      rubric,
+      sourceFile:
+        typeof item.sourceFile === 'string'
+          ? item.sourceFile
+          : 'AI Hypothetical Generator',
+      examTag: item.examTag === 'po82' ? 'po82' : 'course',
+      isCustomAi: true,
+      ...(statuteMappings && statuteMappings.length > 0
+        ? { statuteMappings }
+        : {}),
+    });
+  }
+  return out.slice(0, 60);
+}
+
 function normalizeStudyState(raw: unknown): UserStudyState {
   if (!isPlainRecord(raw)) {
     return createDefaultStudyState();
@@ -311,6 +393,7 @@ function normalizeStudyState(raw: unknown): UserStudyState {
     examChecklistIds: toStringArray(raw.examChecklistIds),
     examDates: toExamDatesRecord(raw.examDates),
     mockExamHistory: toMockExamHistory(raw.mockExamHistory),
+    customQuestions: toCustomQuestions(raw.customQuestions),
     ...(lastVisited ? { lastVisited } : {}),
     ...(updatedAt !== undefined ? { updatedAt } : {}),
   };

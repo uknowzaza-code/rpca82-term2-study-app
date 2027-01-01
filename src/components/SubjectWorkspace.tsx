@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type {
   CardProgress,
+  PracticeQuestion,
   SubjectData,
   TopicConfidence,
   UserStudyState,
@@ -48,6 +49,8 @@ interface SubjectWorkspaceProps {
   onRemoveCustomHighlight: (id: string, phrase: string) => void;
   onSaveCardProgress: (cardId: string, progress: CardProgress) => void;
   onSaveQuizScore: (questionId: string, scorePercent: number) => void;
+  onSaveCustomQuestion: (question: PracticeQuestion) => void;
+  onDeleteCustomQuestion: (questionId: string) => void;
   onSetTopicConfidence: (sectionId: string, level: TopicConfidence) => void;
   onOpenSettings: () => void;
 }
@@ -108,6 +111,8 @@ export function SubjectWorkspace({
   onRemoveCustomHighlight,
   onSaveCardProgress,
   onSaveQuizScore,
+  onSaveCustomQuestion,
+  onDeleteCustomQuestion,
   onSetTopicConfidence,
   onOpenSettings,
 }: SubjectWorkspaceProps) {
@@ -323,12 +328,15 @@ export function SubjectWorkspace({
 
       {activeTab === 'practice' && (
         <AnswerChecker
+          subject={subject}
           questions={subject.questions}
           studyState={studyState}
           geminiApiKey={geminiApiKey}
           selectedItemId={selectedItemId}
           hasStatutes={terms.hasStatutes}
           onSaveQuizScore={onSaveQuizScore}
+          onSaveCustomQuestion={onSaveCustomQuestion}
+          onDeleteCustomQuestion={onDeleteCustomQuestion}
           onOpenSettings={onOpenSettings}
         />
       )}

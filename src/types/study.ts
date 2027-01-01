@@ -58,6 +58,13 @@ export interface RubricPoint {
   explanation: string;
 }
 
+export interface StatuteFactMapping {
+  provisionCode: string;
+  factQuote: string;
+  reason: string;
+  isCore?: boolean;
+}
+
 export interface PracticeQuestion {
   id: string;
   subjectId: SubjectId;
@@ -71,6 +78,8 @@ export interface PracticeQuestion {
   rubric: RubricPoint[];
   sourceFile: string;
   examTag?: 'po82' | 'course';
+  isCustomAi?: boolean;
+  statuteMappings?: StatuteFactMapping[];
 }
 
 export interface ConceptStep {
@@ -249,5 +258,6 @@ export interface UserStudyState {
   lastVisited?: LastVisitedLocation;
   examDates?: Partial<Record<SubjectId, string>>;
   mockExamHistory?: MockExamRecord[];
+  customQuestions?: PracticeQuestion[];
   updatedAt?: number;
 }

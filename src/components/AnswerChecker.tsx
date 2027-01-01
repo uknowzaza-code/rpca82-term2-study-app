@@ -13,14 +13,18 @@ import {
   Loader2,
   Pause,
   Play,
+  Plus,
   RotateCcw,
+  Scale,
   Sparkles,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import type {
   AiGradeResult,
   GradeResult,
   PracticeQuestion,
+  SubjectData,
   UserStudyState,
 } from '../types/study';
 import {
@@ -28,18 +32,24 @@ import {
   gradeMcq,
   gradeWithGemini,
 } from '../utils/answerGrader';
+import { AiCaseGeneratorPanel } from './AiCaseGeneratorPanel';
+import { StatuteSpottingPanel } from './StatuteSpottingPanel';
 
 interface AnswerCheckerProps {
+  subject: SubjectData;
   questions: PracticeQuestion[];
   studyState: UserStudyState;
   geminiApiKey: string;
   selectedItemId?: string;
   hasStatutes?: boolean;
   onSaveQuizScore: (questionId: string, scorePercent: number) => void;
+  onSaveCustomQuestion: (question: PracticeQuestion) => void;
+  onDeleteCustomQuestion: (questionId: string) => void;
   onOpenSettings: () => void;
 }
 
-type QuestionTypeFilter = 'all' | 'essay' | 'mcq';
+type QuestionTypeFilter = 'all' | 'essay' | 'mcq' | 'custom';
+type EssayPracticeMode = 'essay' | 'spot-statutes';
 
 const TIER_META: Record<
   GradeResult['tier'],
@@ -65,20 +75,39 @@ const TIER_META: Record<
 const CHOICE_PREFIXES = ['ก', 'ข', 'ค', 'ง', 'จ'];
 
 export function AnswerChecker({
+  subject,
   questions,
   studyState,
   geminiApiKey,
   selectedItemId,
   hasStatutes = true,
   onSaveQuizScore,
+  onSaveCustomQuestion,
+  onDeleteCustomQuestion,
   onOpenSettings,
 }: AnswerCheckerProps) {
+  const customQuestionsForSubject = useMemo(
+    () =>
+      (studyState.customQuestions ?? []).filter(
+        (q) => q.subjectId === subject.id,
+      ),
+    [studyState.customQuestions, subject.id],
+  );
+
+  const combinedQuestions = useMemo(
+    () => [...customQuestionsForSubject, ...questions],
+    [customQuestionsForSubject, questions],
+  );
+
   const [typeFilter, setTypeFilter] = useState<QuestionTypeFilter>('all');
   const [po82Only, setPo82Only] = useState(false);
+  const [showAiGenerator, setShowAiGenerator] = useState(false);
+  const [essayPracticeMode, setEssayPracticeMode] =
+    useState<EssayPracticeMode>('essay');
   const [activeId, setActiveId] = useState<string>(
-    selectedItemId && questions.some((q) => q.id === selectedItemId)
+    selectedItemId && combinedQuestions.some((q) => q.id === selectedItemId)
       ? selectedItemId
-      : (questions[0]?.id ?? ''),
+      : (combinedQuestions[0]?.id ?? ''),
   );
 
   // Essay state
@@ -130,12 +159,12 @@ export function AnswerChecker({
   ).padStart(2, '0')}`;
 
   useEffect(() => {
-    if (selectedItemId && questions.some((q) => q.id === selectedItemId)) {
+    if (selectedItemId && combinedQuestions.some((q) => q.id === selectedItemId)) {
       setActiveId(selectedItemId);
-    } else if (!questions.some((q) => q.id === activeId)) {
-      setActiveId(questions[0]?.id ?? '');
+    } else if (!combinedQuestions.some((q) => q.id === activeId)) {
+      setActiveId(combinedQuestions[0]?.id ?? '');
     }
-  }, [selectedItemId, questions, activeId]);
+  }, [selectedItemId, combinedQuestions, activeId]);
 
   useEffect(() => {
     setEssayAnswer('');
@@ -151,13 +180,15 @@ export function AnswerChecker({
   }, [activeId]);
 
   const po82Count = useMemo(
-    () => questions.filter((q) => q.examTag === 'po82').length,
-    [questions],
+    () => combinedQuestions.filter((q) => q.examTag === 'po82').length,
+    [combinedQuestions],
   );
 
   const filteredQuestions = useMemo(() => {
-    return questions.filter((q) => {
-      if (typeFilter !== 'all' && q.type !== typeFilter) {
+    return combinedQuestions.filter((q) => {
+      if (typeFilter === 'custom') {
+        if (!q.isCustomAi) return false;
+      } else if (typeFilter !== 'all' && q.type !== typeFilter) {
         return false;
       }
       if (po82Only && q.examTag !== 'po82') {
@@ -165,12 +196,12 @@ export function AnswerChecker({
       }
       return true;
     });
-  }, [questions, typeFilter, po82Only]);
+  }, [combinedQuestions, typeFilter, po82Only]);
 
   const activeQuestion =
-    questions.find((q) => q.id === activeId) ??
+    combinedQuestions.find((q) => q.id === activeId) ??
     filteredQuestions[0] ??
-    questions[0];
+    combinedQuestions[0];
 
   if (!activeQuestion) {
     return (
@@ -239,16 +270,49 @@ export function AnswerChecker({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div className="space-y-4">
+      {showAiGenerator && (
+        <AiCaseGeneratorPanel
+          subject={subject}
+          hasStatutes={hasStatutes}
+          geminiApiKey={geminiApiKey}
+          onGenerated={(created) => {
+            onSaveCustomQuestion(created);
+            setActiveId(created.id);
+            setTypeFilter('all');
+            setPo82Only(false);
+            setShowAiGenerator(false);
+            if (hasStatutes) {
+              setEssayPracticeMode('spot-statutes');
+            }
+          }}
+          onOpenSettings={onOpenSettings}
+          onClose={() => setShowAiGenerator(false)}
+        />
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Left Question List */}
       <aside className="lg:col-span-4 surface-card overflow-hidden">
         <div className="p-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-tray)]/60 space-y-2">
+          <button
+            type="button"
+            onClick={() => setShowAiGenerator((prev) => !prev)}
+            className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 bg-[var(--signal-primary)] hover:bg-[var(--signal-hover)] text-[var(--text-inverse)] text-xs font-bold border border-[var(--border-strong)] shadow-[2px_2px_0_var(--accent-brass)] transition-colors cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>สร้างโจทย์ตุ๊กตาใหม่ (AI)</span>
+          </button>
+
           <div className="flex items-center gap-1.5">
             {(
               [
-                { id: 'all', label: `ทั้งหมด (${questions.length})` },
+                { id: 'all', label: `ทั้งหมด (${combinedQuestions.length})` },
                 { id: 'essay', label: 'อัตนัย' },
                 { id: 'mcq', label: 'ปรนัย' },
+                ...(customQuestionsForSubject.length > 0
+                  ? [{ id: 'custom' as const, label: `AI (${customQuestionsForSubject.length})` }]
+                  : []),
               ] as const
             ).map((tab) => (
               <button
@@ -314,6 +378,12 @@ export function AnswerChecker({
                         >
                           {q.type === 'essay' ? 'อัตนัย' : 'ปรนัย'} • ข้อ {index + 1}
                         </span>
+                        {q.isCustomAi && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/35">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            AI
+                          </span>
+                        )}
                         {q.examTag === 'po82' && (
                           <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/12 text-rose-700 dark:text-rose-300 border border-rose-500/25">
                             <Flame className="w-2.5 h-2.5" />
@@ -369,14 +439,41 @@ export function AnswerChecker({
                   <span>โผข้อสอบ 82</span>
                 </span>
               )}
-              {activeQuestion.relatedProvisions.map((code) => (
-                <span
-                  key={code}
-                  className="tnum px-2 py-0.5 rounded-[var(--r-sm)] text-[11px] font-medium bg-[var(--bg-tray)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
-                >
-                  {code}
+              {activeQuestion.isCustomAi && (
+                <div className="ml-auto flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/35">
+                    <Sparkles className="w-3 h-3" />
+                    <span>โจทย์ตุ๊กตาสร้างโดย AI</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCustomQuestion(activeQuestion.id)}
+                    className="p-1 text-[var(--text-muted)] hover:text-rose-600 border border-[var(--border-subtle)] cursor-pointer"
+                    title="ลบโจทย์ AI ข้อนี้"
+                    aria-label="ลบโจทย์ AI ข้อนี้"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+              {!(
+                activeQuestion.type === 'essay' &&
+                hasStatutes &&
+                essayPracticeMode === 'spot-statutes'
+              ) ? (
+                activeQuestion.relatedProvisions.map((code) => (
+                  <span
+                    key={code}
+                    className="tnum px-2 py-0.5 rounded-[var(--r-sm)] text-[11px] font-medium bg-[var(--bg-tray)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                  >
+                    {code}
+                  </span>
+                ))
+              ) : (
+                <span className="px-2 py-0.5 text-[11px] font-semibold bg-amber-500/12 text-amber-900 dark:text-amber-200 border border-amber-500/30">
+                  ซ่อนเลขมาตราอ้างอิงระหว่างฝึกจับมาตรา
                 </span>
-              ))}
+              )}
             </div>
             <h3 className="text-lg font-bold text-[var(--text-primary)]">
               {activeQuestion.title}
@@ -457,9 +554,64 @@ export function AnswerChecker({
             </div>
           </div>
 
-          {/* ESSAY MODE */}
+          {/* ESSAY MODE (Full Essay OR Statute Spotting Drill) */}
           {activeQuestion.type === 'essay' && (
             <div className="space-y-4">
+              {hasStatutes && (
+                <div className="grid grid-cols-2 gap-2 p-1 bg-[var(--bg-tray)] border border-[var(--border-medium)]">
+                  <button
+                    type="button"
+                    onClick={() => setEssayPracticeMode('essay')}
+                    className={`py-2 px-3 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      essayPracticeMode === 'essay'
+                        ? 'bg-[var(--signal-primary)] text-[var(--text-inverse)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <ClipboardCheck className="w-3.5 h-3.5" />
+                    <span>เขียนตอบอัตนัย (Full Essay)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEssayPracticeMode('spot-statutes')}
+                    className={`py-2 px-3 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      essayPracticeMode === 'spot-statutes'
+                        ? 'bg-[var(--accent-crimson)] text-[#FAF6EC]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Scale className="w-3.5 h-3.5" />
+                    <span>จับมาตราจากโจทย์ (Statute Spotting)</span>
+                  </button>
+                </div>
+              )}
+
+              {hasStatutes && essayPracticeMode === 'spot-statutes' ? (
+                <>
+                  <StatuteSpottingPanel
+                    question={activeQuestion}
+                    provisions={subject.provisions}
+                    geminiApiKey={geminiApiKey}
+                    onSaveScore={onSaveQuizScore}
+                    onOpenSettings={onOpenSettings}
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShowModelAnswer((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--r-tile)] bg-[var(--bg-card)] border border-[var(--border-medium)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {showModelAnswer ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                      <span>{showModelAnswer ? 'ซ่อนธงคำตอบเต็ม' : 'ดูธงคำตอบเต็ม'}</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+              <>
               <div className="space-y-2">
                 <label
                   htmlFor={`essay-input-${activeQuestion.id}`}
@@ -723,6 +875,8 @@ export function AnswerChecker({
                   )}
                 </div>
               )}
+              </>
+              )}
 
               {/* Collapsible Model Answer with Mark-by-Mark Rubric Sidebar */}
               {showModelAnswer && (
@@ -858,6 +1012,7 @@ export function AnswerChecker({
             <span>แหล่งข้อมูลต้นทาง: {activeQuestion.sourceFile}</span>
           </div>
         </article>
+      </div>
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ import { useTheme } from './hooks/useTheme';
 import type {
   CardProgress,
   MockExamRecord,
+  PracticeQuestion,
   SubjectData,
   SubjectId,
   TopicConfidence,
@@ -435,6 +436,31 @@ export default function App() {
     [updateStudyState],
   );
 
+  const handleSaveCustomQuestion = useCallback(
+    (question: PracticeQuestion) => {
+      updateStudyState((prev) => ({
+        ...prev,
+        customQuestions: [
+          question,
+          ...(prev.customQuestions ?? []).filter((q) => q.id !== question.id),
+        ].slice(0, 60),
+      }));
+    },
+    [updateStudyState],
+  );
+
+  const handleDeleteCustomQuestion = useCallback(
+    (questionId: string) => {
+      updateStudyState((prev) => ({
+        ...prev,
+        customQuestions: (prev.customQuestions ?? []).filter(
+          (q) => q.id !== questionId,
+        ),
+      }));
+    },
+    [updateStudyState],
+  );
+
   const loadedLawSubjects = useMemo(
     () => (allSubjectsCache ?? []).filter((s) => s.group === 'law'),
     [allSubjectsCache],
@@ -487,6 +513,8 @@ export default function App() {
                 onRemoveCustomHighlight={handleRemoveCustomHighlight}
                 onSaveCardProgress={handleSaveCardProgress}
                 onSaveQuizScore={handleSaveQuizScore}
+                onSaveCustomQuestion={handleSaveCustomQuestion}
+                onDeleteCustomQuestion={handleDeleteCustomQuestion}
                 onSetTopicConfidence={handleSetTopicConfidence}
                 onOpenSettings={() => setSettingsOpen(true)}
               />
