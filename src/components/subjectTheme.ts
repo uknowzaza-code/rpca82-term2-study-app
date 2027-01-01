@@ -288,3 +288,38 @@ export type SubjectTabId =
   | 'flashcards'
   | 'practice'
   | 'sources';
+
+export interface SubjectTerminology {
+  hasStatutes: boolean;
+  hasRealDikas: boolean;
+  statuteTabLabel: string;
+  statuteShortLabel: string;
+  dikaTabLabel: string;
+  progressLabel: string;
+  masteredLabel: string;
+}
+
+/**
+ * Adapts legal terminology per subject so non-statute subjects (e.g. psychology,
+ * legal history, criminal records) do not show "มาตรา" or "ตัวบท" labels.
+ */
+export function getSubjectTerminology(
+  subject: Pick<SubjectData, 'group' | 'provisions' | 'dikas'>,
+): SubjectTerminology {
+  const matraCount = subject.provisions.filter((p) =>
+    /(มาตรา|ม\.\s*\d)/.test(p.code),
+  ).length;
+  const hasStatutes =
+    subject.group === 'law' || matraCount > subject.provisions.length / 2;
+  const hasRealDikas = subject.dikas.some((d) => /ฎีกา/.test(d.caseNumber));
+
+  return {
+    hasStatutes,
+    hasRealDikas,
+    statuteTabLabel: hasStatutes ? 'ตัวบท & ย่อ' : 'หลักสำคัญ & ย่อ',
+    statuteShortLabel: hasStatutes ? 'ตัวบท' : 'หลักวิชา',
+    dikaTabLabel: hasRealDikas ? 'ฎีกา' : 'กรณีศึกษา',
+    progressLabel: hasStatutes ? 'ความคืบหน้าตัวบท' : 'ความคืบหน้าหลักวิชา',
+    masteredLabel: hasStatutes ? 'จำตัวบทได้แล้ว' : 'จำหลักสำคัญได้แล้ว',
+  };
+}

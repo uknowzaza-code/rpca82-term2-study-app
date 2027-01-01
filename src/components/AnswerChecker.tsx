@@ -34,6 +34,7 @@ interface AnswerCheckerProps {
   studyState: UserStudyState;
   geminiApiKey: string;
   selectedItemId?: string;
+  hasStatutes?: boolean;
   onSaveQuizScore: (questionId: string, scorePercent: number) => void;
   onOpenSettings: () => void;
 }
@@ -68,6 +69,7 @@ export function AnswerChecker({
   studyState,
   geminiApiKey,
   selectedItemId,
+  hasStatutes = true,
   onSaveQuizScore,
   onOpenSettings,
 }: AnswerCheckerProps) {
@@ -463,14 +465,20 @@ export function AnswerChecker({
                   htmlFor={`essay-input-${activeQuestion.id}`}
                   className="text-xs font-bold text-[var(--text-primary)] block"
                 >
-                  พิมพ์คำตอบของคุณ (วางหลักกฎหมาย + วินิจฉัยปรับบท + สรุป)
+                  {hasStatutes
+                    ? 'พิมพ์คำตอบของคุณ (วางหลักกฎหมาย + วินิจฉัยปรับบท + สรุป)'
+                    : 'พิมพ์คำตอบของคุณ (วางหลักการสำคัญ + วิเคราะห์เชื่อมโยงกรณี + สรุป)'}
                 </label>
                 <textarea
                   id={`essay-input-${activeQuestion.id}`}
                   rows={7}
                   value={essayAnswer}
                   onChange={(e) => setEssayAnswer(e.target.value)}
-                  placeholder="พิมพ์คำตอบที่ต้องการให้ตรวจที่นี่ (รองรับเลขไทยและเลขฮินดูอารบิก เช่น ม.๑๕๘ หรือ มาตรา 158)..."
+                  placeholder={
+                    hasStatutes
+                      ? 'พิมพ์คำตอบที่ต้องการให้ตรวจที่นี่ (รองรับเลขไทยและเลขฮินดูอารบิก เช่น ม.๑๕๘ หรือ มาตรา 158)...'
+                      : 'พิมพ์คำตอบที่ต้องการให้ตรวจที่นี่ อธิบายหลักการและเชื่อมโยงกับโจทย์ให้ครบประเด็น...'
+                  }
                   className="w-full p-4 rounded-[var(--r-panel)] bg-[var(--bg-input)] border border-[var(--border-medium)] font-legal text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                 />
               </div>

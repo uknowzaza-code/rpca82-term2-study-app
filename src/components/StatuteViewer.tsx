@@ -34,6 +34,8 @@ interface StatuteViewerProps {
   dikas: DikaCase[];
   studyState: UserStudyState;
   selectedItemId?: string;
+  hasStatutes?: boolean;
+  hasRealDikas?: boolean;
   onToggleMastered: (id: string) => void;
   onToggleStarred: (id: string) => void;
   onSaveNote: (id: string, note: string) => void;
@@ -50,6 +52,8 @@ export function StatuteViewer({
   dikas,
   studyState,
   selectedItemId,
+  hasStatutes = true,
+  hasRealDikas = true,
   onToggleMastered,
   onToggleStarred,
   onSaveNote,
@@ -135,17 +139,25 @@ export function StatuteViewer({
 
   const viewModeTabs = useMemo(
     () => [
-      { id: 'full' as const, label: 'ตัวบทเต็ม + ไฮไลต์', icon: BookOpen },
-      { id: 'short' as const, label: 'ตัวบทย่อ (ท่องจำไว)', icon: Sparkles },
-      { id: 'split' as const, label: 'เทียบคู่เต็ม–ย่อ', icon: Columns2 },
+      {
+        id: 'full' as const,
+        label: hasStatutes ? 'ตัวบทเต็ม + ไฮไลต์' : 'เนื้อหาเต็ม + ไฮไลต์',
+        icon: BookOpen,
+      },
+      {
+        id: 'short' as const,
+        label: hasStatutes ? 'ตัวบทย่อ (ท่องจำไว)' : 'สรุปย่อ (ท่องจำไว)',
+        icon: Sparkles,
+      },
+      { id: 'split' as const, label: 'เทียบคู่เต็ม-ย่อ', icon: Columns2 },
     ],
-    [],
+    [hasStatutes],
   );
 
   if (!activeProvision) {
     return (
       <div className="surface-card p-8 text-center text-sm text-[var(--text-muted)]">
-        ยังไม่มีตัวบทหรือหลักวิชานี้ในระบบ
+        {hasStatutes ? 'ยังไม่มีตัวบทหรือหลักวิชานี้ในระบบ' : 'ยังไม่มีเนื้อหาหลักวิชานี้ในระบบ'}
       </div>
     );
   }
@@ -257,7 +269,11 @@ export function StatuteViewer({
       <div className="flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--signal-text)]">
           <Sparkles className="w-4 h-4 text-[var(--signal-primary)]" />
-          <span>ตัวบทย่อ (ท่องจำไวสำหรับเข้าห้องสอบ)</span>
+          <span>
+            {hasStatutes
+              ? 'ตัวบทย่อ (ท่องจำไวสำหรับเข้าห้องสอบ)'
+              : 'สรุปย่อ (ท่องจำไวสำหรับเข้าห้องสอบ)'}
+          </span>
         </div>
       </div>
       <p className="font-legal text-[16px] leading-[1.85] text-[var(--text-primary)] whitespace-pre-line font-medium">
@@ -283,7 +299,7 @@ export function StatuteViewer({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="กรองมาตรา / หัวข้อ..."
+              placeholder={hasStatutes ? 'กรองมาตรา / หัวข้อ...' : 'กรองหัวข้อ / หลักสำคัญ...'}
               className="w-full pl-9 pr-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
@@ -515,7 +531,7 @@ export function StatuteViewer({
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
               <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)]/75 border border-[var(--border-subtle)] space-y-2">
                 <div className="text-xs font-bold text-[var(--text-secondary)]">
-                  ตัวบทเต็ม + ไฮไลต์
+                  {hasStatutes ? 'ตัวบทเต็ม + ไฮไลต์' : 'เนื้อหาเต็ม + ไฮไลต์'}
                 </div>
                 {renderHighlightedFullText()}
               </div>
@@ -560,7 +576,9 @@ export function StatuteViewer({
                 </ul>
               ) : (
                 <p className="text-xs text-amber-800/80 dark:text-amber-200/80">
-                  เน้นท่องตัวบทย่อให้แม่นและเชื่อมโยงกับฎีกาที่เกี่ยวข้อง
+                  {hasStatutes
+                    ? 'เน้นท่องตัวบทย่อให้แม่นและเชื่อมโยงกับฎีกาที่เกี่ยวข้อง'
+                    : 'เน้นท่องสรุปย่อให้แม่นและเชื่อมโยงกับกรณีศึกษาที่เกี่ยวข้อง'}
                 </p>
               )}
             </div>
@@ -571,7 +589,9 @@ export function StatuteViewer({
             <div className="p-4 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] space-y-2.5">
               <h4 className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                 <Scale className="w-4 h-4 text-[var(--text-secondary)]" />
-                <span>ฎีกา / กรณีศึกษาที่เกี่ยวข้อง</span>
+                <span>
+                  {hasRealDikas ? 'ฎีกา / กรณีศึกษาที่เกี่ยวข้อง' : 'กรณีศึกษาที่เกี่ยวข้อง'}
+                </span>
               </h4>
               <div className="flex flex-wrap gap-2">
                 {activeProvision.relatedDikaIds.map((dikaId) => {
@@ -601,7 +621,9 @@ export function StatuteViewer({
                 htmlFor={`custom-highlight-${activeProvision.id}`}
                 className="text-xs font-bold text-[var(--text-primary)] block"
               >
-                เพิ่มไฮไลต์ส่วนตัว (พิมพ์วลีที่ปรากฏในตัวบทเต็ม)
+                {hasStatutes
+                  ? 'เพิ่มไฮไลต์ส่วนตัว (พิมพ์วลีที่ปรากฏในตัวบทเต็ม)'
+                  : 'เพิ่มไฮไลต์ส่วนตัว (พิมพ์วลีที่ปรากฏในเนื้อหาเต็ม)'}
               </label>
               <div className="flex gap-2">
                 <input

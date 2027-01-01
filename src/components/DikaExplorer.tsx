@@ -15,6 +15,8 @@ interface DikaExplorerProps {
   dikas: DikaCase[];
   studyState: UserStudyState;
   selectedItemId?: string;
+  hasStatutes?: boolean;
+  hasRealDikas?: boolean;
   onToggleMastered: (id: string) => void;
   onToggleStarred: (id: string) => void;
 }
@@ -23,6 +25,8 @@ export function DikaExplorer({
   dikas,
   studyState,
   selectedItemId,
+  hasStatutes = true,
+  hasRealDikas = true,
   onToggleMastered,
   onToggleStarred,
 }: DikaExplorerProps) {
@@ -98,7 +102,11 @@ export function DikaExplorer({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหาเลขฎีกา ข้อเท็จจริง หรือหลักวินิจฉัย..."
+              placeholder={
+                hasRealDikas
+                  ? 'ค้นหาเลขฎีกา ข้อเท็จจริง หรือหลักวินิจฉัย...'
+                  : 'ค้นหากรณีศึกษา ข้อเท็จจริง หรือประเด็นวิเคราะห์...'
+              }
               className="w-full pl-9 pr-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
@@ -106,12 +114,14 @@ export function DikaExplorer({
           <div className="md:col-span-3 flex items-center gap-2">
             <Filter className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
             <select
-              aria-label="กรองตามมาตรา"
+              aria-label={hasStatutes ? 'กรองตามมาตรา' : 'กรองตามหัวข้อ'}
               value={selectedProvision}
               onChange={(e) => setSelectedProvision(e.target.value)}
               className="tnum w-full px-3 py-2 rounded-[var(--r-tile)] bg-[var(--bg-input)] border border-[var(--border-medium)] text-xs text-[var(--text-primary)]"
             >
-              <option value="all">ทุกมาตรา ({allProvisions.length})</option>
+              <option value="all">
+                {hasStatutes ? 'ทุกมาตรา' : 'ทุกหัวข้อ'} ({allProvisions.length})
+              </option>
               {allProvisions.map((code) => (
                 <option key={code} value={code}>
                   {code}
@@ -262,7 +272,11 @@ export function DikaExplorer({
                       <span className="w-5 h-5 rounded-[6px] bg-[var(--bg-card)] border border-[var(--border-medium)] text-[11px] font-bold flex items-center justify-center text-[var(--text-primary)]">
                         I
                       </span>
-                      <span>ประเด็นและมาตราที่วินิจฉัย (Issues)</span>
+                      <span>
+                        {hasStatutes
+                          ? 'ประเด็นและมาตราที่วินิจฉัย (Issues)'
+                          : 'ประเด็นสำคัญที่พิจารณา (Issues)'}
+                      </span>
                     </div>
                     <p className="font-legal text-sm text-[var(--text-primary)]">
                       {dika.title}
@@ -287,7 +301,11 @@ export function DikaExplorer({
                     <span className="w-5 h-5 rounded-[6px] bg-[var(--signal-primary)] text-[var(--text-inverse)] text-[11px] font-bold flex items-center justify-center">
                       D
                     </span>
-                    <span>คำวินิจฉัยศาลฎีกา (Decision)</span>
+                    <span>
+                      {hasRealDikas
+                        ? 'คำวินิจฉัยศาลฎีกา (Decision)'
+                        : 'ผลวิเคราะห์และแนวทางปฏิบัติ (Decision)'}
+                    </span>
                   </div>
                   <p className="font-legal text-sm text-[var(--text-primary)] whitespace-pre-line">
                     {dika.ruling}

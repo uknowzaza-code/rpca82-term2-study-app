@@ -19,17 +19,12 @@ interface FlashcardStudioProps {
   flashcards: FlashcardItem[];
   studyState: UserStudyState;
   isModalOpen: boolean;
+  hasStatutes?: boolean;
+  hasRealDikas?: boolean;
   onSaveCardProgress: (cardId: string, progress: CardProgress) => void;
 }
 
 type CardTypeFilter = 'all' | FlashcardItem['cardType'];
-
-const CARD_TYPE_LABELS: Record<FlashcardItem['cardType'], string> = {
-  statute: 'ตัวบทเต็ม',
-  'short-form': 'ตัวบทย่อ',
-  dika: 'ฎีกา/คดี',
-  concept: 'หลัก/ทฤษฎี',
-};
 
 const CARD_TYPE_BADGE: Record<FlashcardItem['cardType'], string> = {
   statute:
@@ -87,8 +82,19 @@ export function FlashcardStudio({
   flashcards,
   studyState,
   isModalOpen,
+  hasStatutes = true,
+  hasRealDikas = true,
   onSaveCardProgress,
 }: FlashcardStudioProps) {
+  const cardTypeLabels: Record<FlashcardItem['cardType'], string> = useMemo(
+    () => ({
+      statute: hasStatutes ? 'ตัวบทเต็ม' : 'หลักสำคัญ',
+      'short-form': hasStatutes ? 'ตัวบทย่อ' : 'สรุปย่อ',
+      dika: hasRealDikas ? 'ฎีกา/คดี' : 'กรณีศึกษา',
+      concept: 'หลัก/ทฤษฎี',
+    }),
+    [hasStatutes, hasRealDikas],
+  );
   const [typeFilter, setTypeFilter] = useState<CardTypeFilter>('all');
   const [dueOnly, setDueOnly] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -222,10 +228,10 @@ export function FlashcardStudio({
           {(
             [
               { id: 'all', label: `ทั้งหมด (${flashcards.length})` },
-              { id: 'statute', label: 'ตัวบทเต็ม' },
-              { id: 'short-form', label: 'ตัวบทย่อ' },
-              { id: 'dika', label: 'ฎีกา/คดี' },
-              { id: 'concept', label: 'หลัก/ทฤษฎี' },
+              { id: 'statute', label: cardTypeLabels.statute },
+              { id: 'short-form', label: cardTypeLabels['short-form'] },
+              { id: 'dika', label: cardTypeLabels.dika },
+              { id: 'concept', label: cardTypeLabels.concept },
             ] as const
           ).map((item) => (
             <button
@@ -293,7 +299,7 @@ export function FlashcardStudio({
               <span
                 className={`px-2 py-0.5 rounded-[var(--r-sm)] text-[11px] font-semibold border ${CARD_TYPE_BADGE[activeCard.cardType]}`}
               >
-                {CARD_TYPE_LABELS[activeCard.cardType]}
+                {cardTypeLabels[activeCard.cardType]}
               </span>
             </div>
             <div className="tnum text-[11px] text-[var(--text-muted)]">
@@ -353,7 +359,7 @@ export function FlashcardStudio({
               <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-[var(--r-card)] bg-[var(--bg-tray)] dark:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-medium)] shadow-[var(--shadow-card)] p-6 sm:p-10 flex flex-col justify-between overflow-y-auto">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--signal-text)]">
-                    ด้านหลัง : เฉลย / หลักกฎหมาย
+                    {hasStatutes ? 'ด้านหลัง : เฉลย / หลักกฎหมาย' : 'ด้านหลัง : เฉลย / หลักสำคัญ'}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
                     <RotateCcw className="w-3 h-3" />

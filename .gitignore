@@ -4,3 +4,6 @@ raw_materials/
 .env*
 *.local
 tsconfig.tsbuildinfo
+.firebase/
+firebase-debug.log
+firebase-debug.*.log

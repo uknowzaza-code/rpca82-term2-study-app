@@ -27,6 +27,7 @@ import { SummaryStudio } from './SummaryStudio';
 import {
   getSubjectCatalogCode,
   getSubjectIcon,
+  getSubjectTerminology,
   getSubjectTheme,
   type SubjectTabId,
 } from './subjectTheme';
@@ -112,6 +113,7 @@ export function SubjectWorkspace({
 }: SubjectWorkspaceProps) {
   const [sourceFilter, setSourceFilter] = useState('');
   const theme = getSubjectTheme(subject);
+  const terms = getSubjectTerminology(subject);
   const Icon = getSubjectIcon(subject.id);
 
   const masteredSet = new Set(studyState.masteredIds);
@@ -140,13 +142,13 @@ export function SubjectWorkspace({
       },
       {
         id: 'statutes' as const,
-        label: 'ตัวบท & ย่อ',
+        label: terms.statuteTabLabel,
         icon: BookOpen,
         count: subject.provisions.length,
       },
       {
         id: 'dikas' as const,
-        label: 'ฎีกา',
+        label: terms.dikaTabLabel,
         icon: Scale,
         count: subject.dikas.length,
       },
@@ -172,6 +174,8 @@ export function SubjectWorkspace({
     ],
     [
       summaryBadgeCount,
+      terms.statuteTabLabel,
+      terms.dikaTabLabel,
       subject.provisions.length,
       subject.dikas.length,
       subject.flashcards.length,
@@ -237,7 +241,7 @@ export function SubjectWorkspace({
           <div className="md:w-64 p-3.5 rounded-[var(--r-panel)] bg-[var(--bg-tray)] border border-[var(--border-medium)] shrink-0 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-[var(--text-secondary)] font-medium">
-                จำตัวบทได้แล้ว
+                {terms.masteredLabel}
               </span>
               <span className="tnum font-mono font-bold text-[var(--text-primary)]">
                 {masteredCount}/{totalCount} (
@@ -281,6 +285,8 @@ export function SubjectWorkspace({
           dikas={subject.dikas}
           studyState={studyState}
           selectedItemId={selectedItemId}
+          hasStatutes={terms.hasStatutes}
+          hasRealDikas={terms.hasRealDikas}
           onToggleMastered={onToggleMastered}
           onToggleStarred={onToggleStarred}
           onSaveNote={onSaveNote}
@@ -295,6 +301,8 @@ export function SubjectWorkspace({
           dikas={subject.dikas}
           studyState={studyState}
           selectedItemId={selectedItemId}
+          hasStatutes={terms.hasStatutes}
+          hasRealDikas={terms.hasRealDikas}
           onToggleMastered={onToggleMastered}
           onToggleStarred={onToggleStarred}
         />
@@ -305,6 +313,8 @@ export function SubjectWorkspace({
           flashcards={subject.flashcards}
           studyState={studyState}
           isModalOpen={isModalOpen}
+          hasStatutes={terms.hasStatutes}
+          hasRealDikas={terms.hasRealDikas}
           onSaveCardProgress={onSaveCardProgress}
         />
       )}
@@ -315,6 +325,7 @@ export function SubjectWorkspace({
           studyState={studyState}
           geminiApiKey={geminiApiKey}
           selectedItemId={selectedItemId}
+          hasStatutes={terms.hasStatutes}
           onSaveQuizScore={onSaveQuizScore}
           onOpenSettings={onOpenSettings}
         />
@@ -399,7 +410,7 @@ export function SubjectWorkspace({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>อ่านตัวบท</span>
+              <span>{terms.hasStatutes ? 'อ่านตัวบท' : 'อ่านหลักสำคัญ'}</span>
             </button>
             <button
               type="button"
@@ -407,7 +418,7 @@ export function SubjectWorkspace({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] cursor-pointer"
             >
               <Scale className="w-3.5 h-3.5" />
-              <span>ดูฎีกา/กรณีศึกษา</span>
+              <span>{terms.hasRealDikas ? 'ดูฎีกา/กรณีศึกษา' : 'ดูกรณีศึกษา'}</span>
             </button>
             <button
               type="button"

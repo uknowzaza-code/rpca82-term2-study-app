@@ -24,6 +24,7 @@ import { SpringCounter } from './MotionPrimitives';
 import {
   getSubjectCatalogCode,
   getSubjectIcon,
+  getSubjectTerminology,
   getSubjectTheme,
   type SubjectTabId,
 } from './subjectTheme';
@@ -53,6 +54,17 @@ const TAB_LABEL_TH: Record<StudyWorkspaceTab, string> = {
   practice: 'ฝึกทำโจทย์',
   sources: 'เอกสารต้นทาง',
 };
+
+function getTabLabelForSubject(
+  tab: StudyWorkspaceTab,
+  subject: SubjectData | undefined,
+): string {
+  if (!subject) return TAB_LABEL_TH[tab];
+  const terms = getSubjectTerminology(subject);
+  if (tab === 'statutes') return terms.statuteTabLabel;
+  if (tab === 'dikas') return terms.hasRealDikas ? 'ฎีกาแบบ FIDS' : 'กรณีศึกษา (FIDS)';
+  return TAB_LABEL_TH[tab];
+}
 
 export function DashboardView({
   lawSubjects,
@@ -203,6 +215,7 @@ export function DashboardView({
           {subjects.map((subject, idx) => {
             const isLeadFeature = featureLeadSubject && idx === 0 && subjects.length >= 2;
             const theme = getSubjectTheme(subject);
+            const terms = getSubjectTerminology(subject);
             const Icon = getSubjectIcon(subject.id);
             const catalogCode = getSubjectCatalogCode(subject.id);
             const plateNum = String(indexOffset + idx + 1).padStart(2, '0');
@@ -300,7 +313,7 @@ export function DashboardView({
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[var(--text-muted)]">ตัวบท & ย่อ</dt>
+                          <dt className="text-[11px] text-[var(--text-muted)]">{terms.statuteTabLabel}</dt>
                           <dd className="tnum font-mono text-base font-bold text-[var(--text-primary)]">
                             {subject.provisions.length}
                           </dd>
@@ -322,7 +335,7 @@ export function DashboardView({
                       <div>
                         <div className="flex items-center justify-between text-xs mb-1">
                           <span className="text-[var(--text-secondary)] font-semibold">
-                            ความคืบหน้าตัวบท
+                            {terms.progressLabel}
                           </span>
                           <span className="tnum font-mono font-bold text-[var(--text-primary)]">
                             {masteredCount}/{totalCount} ({percent}%)
@@ -364,11 +377,11 @@ export function DashboardView({
                         type="button"
                         onClick={() => onSelectSubject(subject.id, 'statutes')}
                         className="px-2.5 py-1 bg-[var(--bg-card)] border border-[var(--border-medium)] hover:border-[var(--border-strong)] text-[var(--text-primary)] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
-                        title="อ่านตัวบท & ตัวบทย่อ"
-                        aria-label={`ตัวบท ${subject.shortName}`}
+                        title={`อ่าน${terms.statuteTabLabel}`}
+                        aria-label={`${terms.statuteShortLabel} ${subject.shortName}`}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
-                        <span>ตัวบท</span>
+                        <span>{terms.statuteShortLabel}</span>
                       </button>
                       <button
                         type="button"
@@ -460,7 +473,9 @@ export function DashboardView({
                         </dd>
                       </div>
                       <div className="px-1">
-                        <dt className="text-[11px] font-medium text-[var(--text-muted)]">ตัวบท</dt>
+                        <dt className="text-[11px] font-medium text-[var(--text-muted)]">
+                          {terms.statuteShortLabel}
+                        </dt>
                         <dd className="tnum font-mono text-sm font-bold text-[var(--text-primary)] mt-0.5">
                           {subject.provisions.length}
                         </dd>
@@ -482,7 +497,7 @@ export function DashboardView({
                     <div>
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="text-[var(--text-secondary)] font-semibold">
-                          ความคืบหน้าตัวบท
+                          {terms.progressLabel}
                         </span>
                         <span className="tnum font-mono font-bold text-[var(--text-primary)]">
                           {masteredCount}/{totalCount} ({percent}%)
@@ -514,11 +529,11 @@ export function DashboardView({
                       type="button"
                       onClick={() => onSelectSubject(subject.id, 'statutes')}
                       className="px-2.5 py-1 bg-[var(--bg-card)] border border-[var(--border-medium)] hover:border-[var(--border-strong)] text-[var(--text-primary)] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
-                      title="อ่านตัวบท & ตัวบทย่อ"
-                      aria-label={`ตัวบท ${subject.shortName}`}
+                      title={`อ่าน${terms.statuteTabLabel}`}
+                      aria-label={`${terms.statuteShortLabel} ${subject.shortName}`}
                     >
                       <BookOpen className="w-3.5 h-3.5" />
-                      <span>ตัวบท</span>
+                      <span>{terms.statuteShortLabel}</span>
                     </button>
                     <button
                       type="button"
@@ -587,7 +602,7 @@ export function DashboardView({
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>
-                    อ่านต่อ: {resumeSubject.shortName} ({TAB_LABEL_TH[resumeTab]})
+                    อ่านต่อ: {resumeSubject.shortName} ({getTabLabelForSubject(resumeTab, resumeSubject)})
                   </span>
                 </button>
               ) : (
@@ -664,7 +679,7 @@ export function DashboardView({
                   § DOCKET · RPCA-82-T2
                 </span>
                 <span className="tnum font-mono text-[11px] font-bold text-[var(--text-primary)]">
-                  {masteredProvisions}/{totalProvisions} ตัวบท
+                  {masteredProvisions}/{totalProvisions} ตัวบท/หลัก
                 </span>
               </div>
 
@@ -674,7 +689,7 @@ export function DashboardView({
                     <SpringCounter value={masteryPercent} suffix="%" />
                   </div>
                   <div className="text-xs font-semibold text-[var(--text-secondary)]">
-                    ความจำตัวบท
+                    ความจำตัวบท/หลัก
                   </div>
                 </div>
                 <div className="tnum font-mono text-[11px] font-bold text-[var(--accent-brass-text)]">

@@ -24,7 +24,7 @@ import type {
 } from '../types/study';
 import { normalizeThaiLegalText } from '../utils/thaiText';
 import { RubberTabs } from './MotionPrimitives';
-import type { SubjectTabId } from './subjectTheme';
+import { getSubjectTerminology, type SubjectTabId } from './subjectTheme';
 
 interface SummaryStudioProps {
   subject: SubjectData;
@@ -129,6 +129,7 @@ export function SummaryStudio({
 }: SummaryStudioProps) {
   const concept = subject.conceptSummary;
   const po82 = subject.po82Guide;
+  const terms = getSubjectTerminology(subject);
 
   const isPo82Target = useMemo(() => {
     if (!selectedItemId) {
@@ -244,7 +245,7 @@ export function SummaryStudio({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--r-tile)] text-xs font-medium bg-[var(--bg-tray)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-            <span>เปิดดูตัวบท</span>
+            <span>{terms.hasStatutes ? 'เปิดดูตัวบท' : 'เปิดดูหลักสำคัญ'}</span>
           </button>
           <button
             type="button"
@@ -271,7 +272,9 @@ export function SummaryStudio({
                 กำลังจัดทำสรุปเชิงลึกสำหรับวิชา {subject.shortName}
               </p>
               <p className="text-xs text-[var(--text-secondary)]">
-                สามารถอ่านตัวบทและฝึกทำโจทย์ได้ทันทีจากแท็บด้านบน
+                {terms.hasStatutes
+                  ? 'สามารถอ่านตัวบทและฝึกทำโจทย์ได้ทันทีจากแท็บด้านบน'
+                  : 'สามารถอ่านหลักสำคัญและฝึกทำโจทย์ได้ทันทีจากแท็บด้านบน'}
               </p>
             </div>
           ) : (
@@ -372,7 +375,11 @@ export function SummaryStudio({
                                 onClick={() => onJumpToTab('statutes')}
                                 className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer"
                               >
-                                <span>กลับไปทบทวนตัวบทที่เกี่ยวข้อง</span>
+                                <span>
+                                  {terms.hasStatutes
+                                    ? 'กลับไปทบทวนตัวบทที่เกี่ยวข้อง'
+                                    : 'กลับไปทบทวนหลักสำคัญที่เกี่ยวข้อง'}
+                                </span>
                                 <ArrowRight className="w-3 h-3" />
                               </button>
                             </div>
@@ -463,7 +470,7 @@ export function SummaryStudio({
                         section.relatedProvisions.length > 0 && (
                           <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-1.5">
                             <span className="text-[11px] font-medium text-[var(--text-muted)] mr-1">
-                              อ้างอิงตัวบท:
+                              {terms.hasStatutes ? 'อ้างอิงตัวบท:' : 'หัวข้อที่เกี่ยวข้อง:'}
                             </span>
                             {section.relatedProvisions.map((ref) => (
                               <button

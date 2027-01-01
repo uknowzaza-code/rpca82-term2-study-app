@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { getSubjectTerminology } from '../components/subjectTheme';
+import { ALL_SUBJECTS } from '../data/index';
 import {
   COMMAND_TERMS,
   EXAM_SURVIVAL_CHECKLIST,
@@ -63,5 +65,28 @@ describe('examToolkit dataset and topicConfidence storage', () => {
       updatedAt: 1700000000000,
     });
     resetStudyState();
+  });
+
+  it('omits มาตรา/ตัวบท terminology on non-statute subjects', () => {
+    const byId = new Map(ALL_SUBJECTS.map((s) => [s.id, s]));
+
+    for (const id of ['psychology', 'legal-history', 'crim-records'] as const) {
+      const subject = byId.get(id);
+      expect(subject).toBeDefined();
+      const terms = getSubjectTerminology(subject!);
+      expect(terms.hasStatutes).toBe(false);
+      expect(terms.statuteTabLabel).not.toContain('ตัวบท');
+      expect(terms.statuteShortLabel).not.toContain('ตัวบท');
+      expect(terms.progressLabel).not.toContain('ตัวบท');
+      expect(terms.masteredLabel).not.toContain('ตัวบท');
+    }
+
+    for (const id of ['crim-proc-2', 'torts', 'nobor'] as const) {
+      const subject = byId.get(id);
+      expect(subject).toBeDefined();
+      const terms = getSubjectTerminology(subject!);
+      expect(terms.hasStatutes).toBe(true);
+      expect(terms.statuteTabLabel).toContain('ตัวบท');
+    }
   });
 });
