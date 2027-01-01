@@ -35,7 +35,12 @@ export const SUBJECT_CATALOG: SubjectCatalogMeta[] = [
       "cp2-p4",
       "cp2-p5",
       "cp2-p6",
-      "cp2-p7"
+      "cp2-p7",
+      "cp2-p8",
+      "cp2-p9",
+      "cp2-p10",
+      "cp2-p11",
+      "cp2-p12"
     ],
     "flashcardIds": [
       "cp2-fc1",
@@ -83,7 +88,11 @@ export const SUBJECT_CATALOG: SubjectCatalogMeta[] = [
       "sc-p4",
       "sc-p5",
       "sc-p6",
-      "sc-p7"
+      "sc-p7",
+      "sc-p8",
+      "sc-p9",
+      "sc-p10",
+      "sc-p11"
     ],
     "flashcardIds": [
       "sc-fc1",
@@ -132,7 +141,14 @@ export const SUBJECT_CATALOG: SubjectCatalogMeta[] = [
       "torts-p4",
       "torts-p5",
       "torts-p6",
-      "torts-p7"
+      "torts-p7",
+      "torts-p8",
+      "torts-p9",
+      "torts-p10",
+      "torts-p11",
+      "torts-p12",
+      "torts-p13",
+      "torts-p14"
     ],
     "flashcardIds": [
       "torts-fc1",
@@ -179,7 +195,10 @@ export const SUBJECT_CATALOG: SubjectCatalogMeta[] = [
       "nobor-p3",
       "nobor-p4",
       "nobor-p5",
-      "nobor-p6"
+      "nobor-p6",
+      "nobor-p7",
+      "nobor-p8",
+      "nobor-p9"
     ],
     "flashcardIds": [
       "nobor-fc1",
@@ -226,7 +245,11 @@ export const SUBJECT_CATALOG: SubjectCatalogMeta[] = [
       "ci-p3",
       "ci-p4",
       "ci-p5",
-      "ci-p6"
+      "ci-p6",
+      "ci-p7",
+      "ci-p8",
+      "ci-p9",
+      "ci-p10"
     ],
     "flashcardIds": [
       "ci-fc1",
@@ -275,7 +298,9 @@ export const SUBJECT_CATALOG: SubjectCatalogMeta[] = [
       "tr2-p4",
       "tr2-p5",
       "tr2-p6",
-      "tr2-p7"
+      "tr2-p7",
+      "tr2-p8",
+      "tr2-p9"
     ],
     "flashcardIds": [
       "tr2-fc1",
@@ -323,7 +348,10 @@ export const SUBJECT_CATALOG: SubjectCatalogMeta[] = [
       "cc-p4",
       "cc-p5",
       "cc-p6",
-      "cc-p7"
+      "cc-p7",
+      "cc-p8",
+      "cc-p9",
+      "cc-p10"
     ],
     "flashcardIds": [
       "cc-fc1",
