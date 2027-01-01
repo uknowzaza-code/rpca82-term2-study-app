@@ -15,6 +15,7 @@ import {
   StickyNote,
   X,
 } from 'lucide-react';
+import { useThaiTts, type TtsPlaylistItem } from '../hooks/useThaiTts';
 import type {
   DikaCase,
   HighlightCategory,
@@ -24,6 +25,7 @@ import type {
 import { parseHighlightedText } from '../utils/highlightParser';
 import { normalizeThaiLegalText } from '../utils/thaiText';
 import { RubberTabs } from './MotionPrimitives';
+import { TtsPlayerBar } from './TtsPlayerBar';
 import {
   HIGHLIGHT_CATEGORIES,
   HIGHLIGHT_CATEGORY_META,
@@ -61,6 +63,7 @@ export function StatuteViewer({
   onRemoveCustomHighlight,
   onJumpToDika,
 }: StatuteViewerProps) {
+  const tts = useThaiTts();
   const [activeId, setActiveId] = useState<string>(
     selectedItemId && provisions.some((p) => p.id === selectedItemId)
       ? selectedItemId
@@ -288,6 +291,28 @@ export function StatuteViewer({
     </div>
   );
 
+  const activeTtsItems: TtsPlaylistItem[] = useMemo(() => {
+    if (!activeProvision) return [];
+    const body =
+      viewMode === 'short'
+        ? activeProvision.shortText
+        : activeProvision.fullText;
+    const mnemonicPart = activeProvision.mnemonic
+      ? `\nสูตรช่วยจำ: ${activeProvision.mnemonic}`
+      : '';
+    return [
+      {
+        id: activeProvision.id,
+        label: `${activeProvision.code} ${activeProvision.title}`,
+        text: `${body}${mnemonicPart}`,
+      },
+    ];
+  }, [activeProvision, viewMode]);
+
+  useEffect(() => {
+    tts.stop();
+  }, [activeId, tts.stop]);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Left Provision Selector */}
@@ -430,6 +455,14 @@ export function StatuteViewer({
               </button>
             </div>
           </div>
+
+          {/* Thai Audio Reader for Active Provision */}
+          <TtsPlayerBar
+            tts={tts}
+            items={activeTtsItems}
+            compact
+            idleLabel={hasStatutes ? 'ฟังเสียงอ่านมาตรานี้' : 'ฟังเสียงอ่านหัวข้อนี้'}
+          />
 
           {/* View Mode & Cloze Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">

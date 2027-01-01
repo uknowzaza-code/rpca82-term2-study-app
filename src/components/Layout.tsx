@@ -8,6 +8,7 @@ import {
   Settings,
   Sparkles,
   Target,
+  Timer,
   X,
 } from 'lucide-react';
 import { MUST_MEMORIZE_STATUTES } from '../data/mustMemorize';
@@ -20,7 +21,7 @@ import { getSubjectCatalogCode } from './subjectTheme';
 interface LayoutProps {
   lawSubjects: SubjectData[];
   theorySubjects: SubjectData[];
-  globalView: 'dashboard' | 'po82-hub' | 'must-memorize' | 'exam-toolkit';
+  globalView: 'dashboard' | 'exam-hub' | 'po82-hub' | 'must-memorize' | 'exam-toolkit';
   selectedSubjectId: SubjectId | null;
   studyState: UserStudyState;
   hasGeminiKey: boolean;
@@ -30,6 +31,7 @@ interface LayoutProps {
   onToggleTheme: () => void;
   onToggleFocusMode: () => void;
   onSelectDashboard: () => void;
+  onSelectExamHub: () => void;
   onSelectPo82Hub: () => void;
   onSelectMustMemorize: () => void;
   onSelectExamToolkit: () => void;
@@ -66,6 +68,7 @@ export function Layout({
   onToggleTheme,
   onToggleFocusMode,
   onSelectDashboard,
+  onSelectExamHub,
   onSelectPo82Hub,
   onSelectMustMemorize,
   onSelectExamToolkit,
@@ -83,6 +86,11 @@ export function Layout({
 
   const handleNavDashboard = () => {
     onSelectDashboard();
+    setDrawerOpen(false);
+  };
+
+  const handleNavExamHub = () => {
+    onSelectExamHub();
     setDrawerOpen(false);
   };
 
@@ -179,6 +187,8 @@ export function Layout({
 
   const isDashboardActive =
     selectedSubjectId === null && globalView === 'dashboard';
+  const isExamHubActive =
+    selectedSubjectId === null && globalView === 'exam-hub';
   const isPo82Active = selectedSubjectId === null && globalView === 'po82-hub';
   const isMustMemorizeActive =
     selectedSubjectId === null && globalView === 'must-memorize';
@@ -239,7 +249,7 @@ export function Layout({
           {/* Center: Classical Wide-Spaced Editorial Section Index */}
           {!isFocusMode && (
             <nav
-              className="hidden lg:flex items-center gap-5"
+              className="hidden lg:flex items-center gap-4"
               aria-label="เมนูหลัก"
             >
               <button
@@ -253,6 +263,19 @@ export function Layout({
                 }`}
               >
                 <span>รายวิชา</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNavExamHub}
+                aria-current={isExamHubActive ? 'page' : undefined}
+                className={`inline-flex items-center gap-1.5 py-2 text-[13px] font-semibold tracking-wide whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                  isExamHubActive
+                    ? 'border-[var(--signal-primary)] text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-medium)]'
+                }`}
+              >
+                <span>ศูนย์ฝึกสอบ</span>
               </button>
 
               <button
@@ -404,6 +427,18 @@ export function Layout({
 
             <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
               <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleNavExamHub}
+                  className={`col-span-2 px-2.5 py-2 border text-xs font-bold text-left flex items-center gap-1.5 cursor-pointer ${
+                    isExamHubActive
+                      ? 'bg-[var(--signal-subtle)] border-[var(--signal-primary)] text-[var(--signal-text)]'
+                      : 'bg-[var(--bg-card)]/85 border-[var(--border-medium)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <Timer className="w-3.5 h-3.5 shrink-0 text-[var(--signal-primary)]" />
+                  <span>ศูนย์ฝึกสอบ (ทวนวันนี้ · จำลองสอบ · นับถอยหลัง)</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleNavDashboard}

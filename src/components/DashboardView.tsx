@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   BookOpenCheck,
+  CalendarClock,
   ClipboardCheck,
   Clock,
   Flame,
@@ -19,6 +20,7 @@ import type {
   SubjectId,
   UserStudyState,
 } from '../types/study';
+import { getNextUpcomingExam } from '../utils/examHub';
 import { isCardDue } from '../utils/spacedRepetition';
 import { SpringCounter } from './MotionPrimitives';
 import {
@@ -38,6 +40,7 @@ interface DashboardViewProps {
     initialTab?: SubjectTabId,
     itemId?: string,
   ) => void;
+  onSelectExamHub: () => void;
   onSelectPo82Hub: () => void;
   onSelectMustMemorize: () => void;
   onSelectExamToolkit: () => void;
@@ -71,6 +74,7 @@ export function DashboardView({
   theorySubjects,
   studyState,
   onSelectSubject,
+  onSelectExamHub,
   onSelectPo82Hub,
   onSelectMustMemorize,
   onSelectExamToolkit,
@@ -143,6 +147,11 @@ export function DashboardView({
     allSubjects.find((s) =>
       s.flashcards.some((c) => isCardDue(studyState.cardProgress[c.id], now)),
     ) ?? allSubjects[0];
+
+  const nextUpcomingExam = useMemo(
+    () => getNextUpcomingExam(allSubjects, studyState, now),
+    [allSubjects, studyState, now],
+  );
 
   const resumeSubject = studyState.lastVisited
     ? allSubjects.find((s) => s.id === studyState.lastVisited?.subjectId)
@@ -582,8 +591,8 @@ export function DashboardView({
               </span>
             </div>
 
-            <div className="space-y-2">
-              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-tight text-[var(--text-primary)] leading-[1.08]">
+            <div className="space-y-1.5">
+              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-[var(--text-primary)] leading-[1.05]">
                 คลังอ่านสอบ นรต.82
               </h1>
               <p className="font-legal text-sm sm:text-[15px] text-[var(--text-secondary)] max-w-xl leading-relaxed">
@@ -652,11 +661,11 @@ export function DashboardView({
               {nextDueSubject && (
                 <button
                   type="button"
-                  onClick={() => onSelectSubject(nextDueSubject.id, 'flashcards')}
+                  onClick={onSelectExamHub}
                   className="tnum inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] underline underline-offset-4 decoration-[var(--border-medium)] hover:decoration-[var(--accent-brass)] transition-colors cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5 text-[var(--accent-brass)]" />
-                  <span>ทบทวน Flashcard ({dueFlashcards})</span>
+                  <span>ศูนย์ฝึกสอบ & ทวนวันนี้ ({dueFlashcards})</span>
                 </button>
               )}
 
@@ -683,7 +692,7 @@ export function DashboardView({
                 </span>
               </div>
 
-              <div className="flex items-baseline justify-between gap-4 py-0.5">
+              <div className="flex items-baseline justify-between gap-3 py-0.5">
                 <div className="flex items-baseline gap-2.5">
                   <div className="font-editorial text-4xl font-bold text-[var(--text-primary)] leading-none">
                     <SpringCounter value={masteryPercent} suffix="%" />
@@ -692,9 +701,19 @@ export function DashboardView({
                     ความจำตัวบท/หลัก
                   </div>
                 </div>
-                <div className="tnum font-mono text-[11px] font-bold text-[var(--accent-brass-text)]">
-                  เป้า: 20 การ์ด + 2 มาตรา
-                </div>
+                <button
+                  type="button"
+                  onClick={onSelectExamHub}
+                  className="tnum inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--accent-brass-text)] hover:text-[var(--accent-crimson)] transition-colors cursor-pointer"
+                  title="เปิดศูนย์ฝึกสอบและตั้งวันสอบ"
+                >
+                  <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {nextUpcomingExam
+                      ? `${nextUpcomingExam.subject.shortName} (${nextUpcomingExam.daysLeft === 0 ? 'วันนี้' : `${nextUpcomingExam.daysLeft} วัน`})`
+                      : 'ตั้งวันสอบ · ศูนย์ฝึกสอบ'}
+                  </span>
+                </button>
               </div>
 
               <div className="h-1.5 bg-[var(--bg-tray)] border border-[var(--border-subtle)] overflow-hidden">
@@ -742,6 +761,14 @@ export function DashboardView({
                     </strong>
                   </span>
                 </span>
+                <button
+                  type="button"
+                  onClick={onSelectExamHub}
+                  className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--signal-text)] hover:text-[var(--accent-crimson)] transition-colors cursor-pointer"
+                >
+                  <span>จำลองสอบ</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
               </div>
             </div>
           </div>

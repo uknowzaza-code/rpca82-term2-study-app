@@ -1,6 +1,7 @@
 import type {
   CardProgress,
   LastVisitedLocation,
+  MockExamRecord,
   StudyWorkspaceTab,
   SubjectId,
   TopicConfidence,
@@ -77,6 +78,8 @@ function createDefaultStudyState(): UserStudyState {
     quizScores: {},
     topicConfidence: {},
     examChecklistIds: [],
+    examDates: {},
+    mockExamHistory: [],
   };
 }
 
@@ -215,6 +218,79 @@ function toLastVisited(value: unknown): LastVisitedLocation | undefined {
   return undefined;
 }
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function toExamDatesRecord(
+  value: unknown,
+): Partial<Record<SubjectId, string>> {
+  if (!isPlainRecord(value)) {
+    return {};
+  }
+  const result: Partial<Record<SubjectId, string>> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (
+      VALID_SUBJECT_IDS.has(k as SubjectId) &&
+      typeof v === 'string' &&
+      ISO_DATE_RE.test(v)
+    ) {
+      result[k as SubjectId] = v;
+    }
+  }
+  return result;
+}
+
+function toMockExamHistory(value: unknown): MockExamRecord[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const records: MockExamRecord[] = [];
+  for (const entry of value) {
+    if (!isPlainRecord(entry)) continue;
+    const mode = entry.mode;
+    const subjectId = entry.subjectId;
+    const validSubject =
+      subjectId === 'mixed' ||
+      (typeof subjectId === 'string' &&
+        VALID_SUBJECT_IDS.has(subjectId as SubjectId));
+    if (
+      typeof entry.id === 'string' &&
+      (mode === 'full-paper' || mode === 'quick-drill') &&
+      validSubject &&
+      typeof entry.subjectLabel === 'string' &&
+      typeof entry.completedAt === 'number' &&
+      Number.isFinite(entry.completedAt) &&
+      typeof entry.durationSeconds === 'number' &&
+      Number.isFinite(entry.durationSeconds) &&
+      typeof entry.totalQuestions === 'number' &&
+      Number.isFinite(entry.totalQuestions) &&
+      typeof entry.scorePercent === 'number' &&
+      Number.isFinite(entry.scorePercent) &&
+      typeof entry.correctMcqCount === 'number' &&
+      Number.isFinite(entry.correctMcqCount) &&
+      typeof entry.totalMcqCount === 'number' &&
+      Number.isFinite(entry.totalMcqCount) &&
+      (entry.essayAvgPercent === null ||
+        (typeof entry.essayAvgPercent === 'number' &&
+          Number.isFinite(entry.essayAvgPercent)))
+    ) {
+      records.push({
+        id: entry.id,
+        mode,
+        subjectId: subjectId as SubjectId | 'mixed',
+        subjectLabel: entry.subjectLabel,
+        completedAt: entry.completedAt,
+        durationSeconds: entry.durationSeconds,
+        totalQuestions: entry.totalQuestions,
+        scorePercent: entry.scorePercent,
+        correctMcqCount: entry.correctMcqCount,
+        totalMcqCount: entry.totalMcqCount,
+        essayAvgPercent: entry.essayAvgPercent,
+      });
+    }
+  }
+  return records.slice(0, 50);
+}
+
 function normalizeStudyState(raw: unknown): UserStudyState {
   if (!isPlainRecord(raw)) {
     return createDefaultStudyState();
@@ -229,6 +305,8 @@ function normalizeStudyState(raw: unknown): UserStudyState {
     quizScores: toNumberRecord(raw.quizScores),
     topicConfidence: toTopicConfidenceRecord(raw.topicConfidence),
     examChecklistIds: toStringArray(raw.examChecklistIds),
+    examDates: toExamDatesRecord(raw.examDates),
+    mockExamHistory: toMockExamHistory(raw.mockExamHistory),
     ...(lastVisited ? { lastVisited } : {}),
   };
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardView } from './components/DashboardView';
+import { ExamHubView } from './components/ExamHubView';
 import { ExamToolkitView } from './components/ExamToolkitView';
 import { Layout } from './components/Layout';
 import { MustMemorizeView } from './components/MustMemorizeView';
@@ -18,6 +19,7 @@ import { useFocusMode } from './hooks/useFocusMode';
 import { useTheme } from './hooks/useTheme';
 import type {
   CardProgress,
+  MockExamRecord,
   SubjectId,
   TopicConfidence,
   UserStudyState,
@@ -30,7 +32,7 @@ import {
 
 export default function App() {
   const [globalView, setGlobalView] = useState<
-    'dashboard' | 'po82-hub' | 'must-memorize' | 'exam-toolkit'
+    'dashboard' | 'exam-hub' | 'po82-hub' | 'must-memorize' | 'exam-toolkit'
   >('dashboard');
   const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId | null>(
     null,
@@ -81,6 +83,12 @@ export default function App() {
     setSelectedSubjectId(null);
     setSelectedItemId(undefined);
     setGlobalView('dashboard');
+  }, []);
+
+  const handleSelectExamHub = useCallback(() => {
+    setSelectedSubjectId(null);
+    setSelectedItemId(undefined);
+    setGlobalView('exam-hub');
   }, []);
 
   const handleSelectPo82Hub = useCallback(() => {
@@ -273,6 +281,36 @@ export default function App() {
     [updateStudyState],
   );
 
+  const handleSetExamDate = useCallback(
+    (subjectId: SubjectId, isoDate: string | null) => {
+      updateStudyState((prev) => {
+        const nextDates: Partial<Record<SubjectId, string>> = {
+          ...(prev.examDates ?? {}),
+        };
+        if (isoDate) {
+          nextDates[subjectId] = isoDate;
+        } else {
+          delete nextDates[subjectId];
+        }
+        return {
+          ...prev,
+          examDates: nextDates,
+        };
+      });
+    },
+    [updateStudyState],
+  );
+
+  const handleSaveMockExam = useCallback(
+    (record: MockExamRecord) => {
+      updateStudyState((prev) => ({
+        ...prev,
+        mockExamHistory: [record, ...(prev.mockExamHistory ?? [])].slice(0, 50),
+      }));
+    },
+    [updateStudyState],
+  );
+
   const selectedSubject = selectedSubjectId
     ? (getSubjectById(selectedSubjectId) ??
       ALL_SUBJECTS.find((s) => s.id === selectedSubjectId))
@@ -293,6 +331,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onToggleFocusMode={toggleFocusMode}
         onSelectDashboard={handleSelectDashboard}
+        onSelectExamHub={handleSelectExamHub}
         onSelectPo82Hub={handleSelectPo82Hub}
         onSelectMustMemorize={handleSelectMustMemorize}
         onSelectExamToolkit={handleSelectExamToolkit}
@@ -319,6 +358,19 @@ export default function App() {
             onSaveQuizScore={handleSaveQuizScore}
             onSetTopicConfidence={handleSetTopicConfidence}
             onOpenSettings={() => setSettingsOpen(true)}
+          />
+        ) : globalView === 'exam-hub' ? (
+          <ExamHubView
+            allSubjects={ALL_SUBJECTS}
+            studyState={studyState}
+            isModalOpen={searchOpen || settingsOpen}
+            onSaveCardProgress={handleSaveCardProgress}
+            onSaveQuizScore={handleSaveQuizScore}
+            onSetExamDate={handleSetExamDate}
+            onSaveMockExam={handleSaveMockExam}
+            onSelectSubject={(id, tab, itemId) =>
+              handleSelectSubject(id, tab ?? 'summary', itemId)
+            }
           />
         ) : globalView === 'exam-toolkit' ? (
           <ExamToolkitView
@@ -355,6 +407,7 @@ export default function App() {
             onSelectSubject={(id, tab, itemId) =>
               handleSelectSubject(id, tab ?? 'summary', itemId)
             }
+            onSelectExamHub={handleSelectExamHub}
             onSelectPo82Hub={handleSelectPo82Hub}
             onSelectMustMemorize={handleSelectMustMemorize}
             onSelectExamToolkit={handleSelectExamToolkit}

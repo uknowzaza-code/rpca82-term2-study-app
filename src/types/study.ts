@@ -221,6 +221,22 @@ export interface LastVisitedLocation {
   updatedAt: number;
 }
 
+export type MockExamMode = 'full-paper' | 'quick-drill';
+
+export interface MockExamRecord {
+  id: string;
+  mode: MockExamMode;
+  subjectId: SubjectId | 'mixed';
+  subjectLabel: string;
+  completedAt: number;
+  durationSeconds: number;
+  totalQuestions: number;
+  scorePercent: number;
+  correctMcqCount: number;
+  totalMcqCount: number;
+  essayAvgPercent: number | null;
+}
+
 export interface UserStudyState {
   masteredIds: string[];
   starredIds: string[];
@@ -231,4 +247,6 @@ export interface UserStudyState {
   topicConfidence?: Record<string, TopicConfidence>;
   examChecklistIds?: string[];
   lastVisited?: LastVisitedLocation;
+  examDates?: Partial<Record<SubjectId, string>>;
+  mockExamHistory?: MockExamRecord[];
 }

@@ -16,6 +16,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
+import { useThaiTts, type TtsPlaylistItem } from '../hooks/useThaiTts';
 import type {
   LegalProvision,
   Po82HotTopic,
@@ -24,6 +25,7 @@ import type {
 } from '../types/study';
 import { normalizeThaiLegalText } from '../utils/thaiText';
 import { RubberTabs } from './MotionPrimitives';
+import { TtsPlayerBar } from './TtsPlayerBar';
 import { getSubjectTerminology, type SubjectTabId } from './subjectTheme';
 
 interface SummaryStudioProps {
@@ -129,6 +131,23 @@ export function SummaryStudio({
 }: SummaryStudioProps) {
   const concept = subject.conceptSummary;
   const po82 = subject.po82Guide;
+  const tts = useThaiTts();
+
+  const summaryTtsItems: TtsPlaylistItem[] = useMemo(() => {
+    if (!concept) return [];
+    return [
+      {
+        id: `${subject.id}-overview`,
+        label: `ภาพรวมวิชา ${subject.shortName}`,
+        text: `${concept.overview}\nกรอบคิดหลัก: ${concept.mentalModel}`,
+      },
+      ...concept.sections.map((sec, idx) => ({
+        id: sec.id,
+        label: `หัวข้อที่ ${idx + 1}: ${sec.title}`,
+        text: `${sec.summary}\n${sec.keyPoints.join('\n')}`,
+      })),
+    ];
+  }, [concept, subject.id, subject.shortName]);
   const terms = getSubjectTerminology(subject);
 
   const isPo82Target = useMemo(() => {
@@ -633,6 +652,11 @@ export function SummaryStudio({
             </div>
           ) : (
             <div className="space-y-5">
+              <TtsPlayerBar
+                tts={tts}
+                items={summaryTtsItems}
+                idleLabel={`ฟังเสียงสรุปวิชา (${summaryTtsItems.length} ตอน)`}
+              />
               {/* Exam Pattern & Study Priority */}
               <section className="surface-card p-5 sm:p-7 space-y-5">
                 <div className="max-w-3xl space-y-3">

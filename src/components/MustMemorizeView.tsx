@@ -23,9 +23,11 @@ import {
   type MustMemorizeGroupId,
   type MustMemorizeStatute,
 } from '../data/mustMemorize';
+import { useThaiTts, type TtsPlaylistItem } from '../hooks/useThaiTts';
 import type { SubjectId, UserStudyState } from '../types/study';
 import { normalizeThaiLegalText } from '../utils/thaiText';
 import { RubberTabs, SpringCounter } from './MotionPrimitives';
+import { TtsPlayerBar } from './TtsPlayerBar';
 import type { SubjectTabId } from './subjectTheme';
 
 type MemorizeMode = 'read' | 'cloze' | 'drill';
@@ -87,6 +89,7 @@ export function MustMemorizeView({
   onToggleMastered,
   onSelectSubject,
 }: MustMemorizeViewProps) {
+  const tts = useThaiTts();
   const [groupFilter, setGroupFilter] = useState<GroupFilter>('all');
   const [mode, setMode] = useState<MemorizeMode>('read');
   const [unmasteredOnly, setUnmasteredOnly] = useState(false);
@@ -264,6 +267,16 @@ export function MustMemorizeView({
     { id: 'drill' as MemorizeMode, label: 'ท่องทีละมาตรา', icon: Layers },
   ];
 
+  const ttsPlaylist: TtsPlaylistItem[] = useMemo(
+    () =>
+      filteredStatutes.map((item) => ({
+        id: item.id,
+        label: `${item.code} ${item.title}`,
+        text: item.text,
+      })),
+    [filteredStatutes],
+  );
+
   return (
     <div className="space-y-6">
       {/* Header Card */}
@@ -397,6 +410,14 @@ export function MustMemorizeView({
             )}
           </div>
         </div>
+
+        {/* Thai Audio Playlist Bar for Must-Memorize Statutes */}
+        <TtsPlayerBar
+          tts={tts}
+          items={ttsPlaylist}
+          startIndex={mode === 'drill' ? drillIndex : 0}
+          idleLabel={`ฟังเสียงอ่าน 32 มาตรา (${filteredStatutes.length})`}
+        />
       </section>
 
       {/* Empty Filter State */}
