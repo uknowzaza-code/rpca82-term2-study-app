@@ -304,14 +304,23 @@ export interface SubjectTerminology {
  * legal history, criminal records) do not show "มาตรา" or "ตัวบท" labels.
  */
 export function getSubjectTerminology(
-  subject: Pick<SubjectData, 'group' | 'provisions' | 'dikas'>,
+  subject:
+    | Pick<SubjectData, 'group' | 'provisions' | 'dikas'>
+    | { hasStatutes: boolean; hasRealDikas: boolean },
 ): SubjectTerminology {
-  const matraCount = subject.provisions.filter((p) =>
-    /(มาตรา|ม\.\s*\d)/.test(p.code),
-  ).length;
-  const hasStatutes =
-    subject.group === 'law' || matraCount > subject.provisions.length / 2;
-  const hasRealDikas = subject.dikas.some((d) => /ฎีกา/.test(d.caseNumber));
+  let hasStatutes: boolean;
+  let hasRealDikas: boolean;
+  if ('hasStatutes' in subject) {
+    hasStatutes = subject.hasStatutes;
+    hasRealDikas = subject.hasRealDikas;
+  } else {
+    const matraCount = subject.provisions.filter((p) =>
+      /(มาตรา|ม\.\s*\d)/.test(p.code),
+    ).length;
+    hasStatutes =
+      subject.group === 'law' || matraCount > subject.provisions.length / 2;
+    hasRealDikas = subject.dikas.some((d) => /ฎีกา/.test(d.caseNumber));
+  }
 
   return {
     hasStatutes,

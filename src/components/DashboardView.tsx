@@ -13,14 +13,16 @@ import {
   Star,
   Target,
 } from 'lucide-react';
-import { MUST_MEMORIZE_STATUTES } from '../data/mustMemorize';
+import {
+  MUST_MEMORIZE_COUNT,
+  type SubjectCatalogMeta,
+} from '../data/subjectCatalog';
 import type {
   StudyWorkspaceTab,
-  SubjectData,
   SubjectId,
   UserStudyState,
 } from '../types/study';
-import { getNextUpcomingExam } from '../utils/examHub';
+import { getDaysUntilIsoDate } from '../utils/examHub';
 import { isCardDue } from '../utils/spacedRepetition';
 import { SpringCounter } from './MotionPrimitives';
 import {
@@ -32,8 +34,8 @@ import {
 } from './subjectTheme';
 
 interface DashboardViewProps {
-  lawSubjects: SubjectData[];
-  theorySubjects: SubjectData[];
+  lawSubjects: SubjectCatalogMeta[];
+  theorySubjects: SubjectCatalogMeta[];
   studyState: UserStudyState;
   onSelectSubject: (
     subjectId: SubjectId,
@@ -60,7 +62,7 @@ const TAB_LABEL_TH: Record<StudyWorkspaceTab, string> = {
 
 function getTabLabelForSubject(
   tab: StudyWorkspaceTab,
-  subject: SubjectData | undefined,
+  subject: SubjectCatalogMeta | undefined,
 ): string {
   if (!subject) return TAB_LABEL_TH[tab];
   const terms = getSubjectTerminology(subject);
@@ -93,12 +95,12 @@ export function DashboardView({
   const now = Date.now();
 
   const totalProvisions = allSubjects.reduce(
-    (sum, subject) => sum + subject.provisions.length,
+    (sum, subject) => sum + subject.provisionIds.length,
     0,
   );
   const masteredProvisions = allSubjects.reduce(
     (sum, subject) =>
-      sum + subject.provisions.filter((p) => masteredSet.has(p.id)).length,
+      sum + subject.provisionIds.filter((id) => masteredSet.has(id)).length,
     0,
   );
   const masteryPercent =
@@ -107,30 +109,30 @@ export function DashboardView({
       : 0;
 
   const totalFlashcards = allSubjects.reduce(
-    (sum, subject) => sum + subject.flashcards.length,
+    (sum, subject) => sum + subject.flashcardIds.length,
     0,
   );
   const dueFlashcards = allSubjects.reduce(
     (sum, subject) =>
       sum +
-      subject.flashcards.filter((card) =>
-        isCardDue(studyState.cardProgress[card.id], now),
+      subject.flashcardIds.filter((cardId) =>
+        isCardDue(studyState.cardProgress[cardId], now),
       ).length,
     0,
   );
 
   const totalPo82Topics = allSubjects.reduce(
-    (sum, subject) => sum + (subject.po82Guide?.hotTopics.length ?? 0),
+    (sum, subject) => sum + subject.po82Count,
     0,
   );
   const totalQuestions = allSubjects.reduce(
-    (sum, subject) => sum + subject.questions.length,
+    (sum, subject) => sum + subject.questionCount,
     0,
   );
   const answeredQuestionCount = Object.keys(studyState.quizScores).length;
 
   const totalReadingMinutes = allSubjects.reduce(
-    (sum, subject) => sum + (subject.conceptSummary?.readingTimeMinutes ?? 12),
+    (sum, subject) => sum + subject.readingTimeMinutes,
     0,
   );
   const totalReadingHoursText = useMemo(() => {
@@ -140,18 +142,28 @@ export function DashboardView({
   }, [totalReadingMinutes]);
 
   const dueSubjectCount = allSubjects.filter((s) =>
-    s.flashcards.some((c) => isCardDue(studyState.cardProgress[c.id], now)),
+    s.flashcardIds.some((cardId) => isCardDue(studyState.cardProgress[cardId], now)),
   ).length;
 
   const nextDueSubject =
     allSubjects.find((s) =>
-      s.flashcards.some((c) => isCardDue(studyState.cardProgress[c.id], now)),
+      s.flashcardIds.some((cardId) => isCardDue(studyState.cardProgress[cardId], now)),
     ) ?? allSubjects[0];
 
-  const nextUpcomingExam = useMemo(
-    () => getNextUpcomingExam(allSubjects, studyState, now),
-    [allSubjects, studyState, now],
-  );
+  const nextUpcomingExam = useMemo(() => {
+    const examDates = studyState.examDates ?? {};
+    let best: { subject: SubjectCatalogMeta; daysLeft: number } | null = null;
+    for (const subject of allSubjects) {
+      const iso = examDates[subject.id];
+      if (!iso) continue;
+      const daysLeft = getDaysUntilIsoDate(iso, now);
+      if (daysLeft === null || daysLeft < 0) continue;
+      if (!best || daysLeft < best.daysLeft) {
+        best = { subject, daysLeft };
+      }
+    }
+    return best;
+  }, [allSubjects, studyState.examDates, now]);
 
   const resumeSubject = studyState.lastVisited
     ? allSubjects.find((s) => s.id === studyState.lastVisited?.subjectId)
@@ -172,7 +184,7 @@ export function DashboardView({
     if (catalogFilter === 'theory') return [];
     if (catalogFilter === 'due') {
       return lawSubjects.filter((s) =>
-        s.flashcards.some((c) => isCardDue(studyState.cardProgress[c.id], now)),
+        s.flashcardIds.some((cardId) => isCardDue(studyState.cardProgress[cardId], now)),
       );
     }
     return lawSubjects;
@@ -182,7 +194,7 @@ export function DashboardView({
     if (catalogFilter === 'law') return [];
     if (catalogFilter === 'due') {
       return theorySubjects.filter((s) =>
-        s.flashcards.some((c) => isCardDue(studyState.cardProgress[c.id], now)),
+        s.flashcardIds.some((cardId) => isCardDue(studyState.cardProgress[cardId], now)),
       );
     }
     return theorySubjects;
@@ -192,7 +204,7 @@ export function DashboardView({
     partCode: string,
     heading: string,
     subheading: string,
-    subjects: SubjectData[],
+    subjects: SubjectCatalogMeta[],
     indexOffset: number,
     featureLeadSubject: boolean,
   ) => {
@@ -228,18 +240,18 @@ export function DashboardView({
             const Icon = getSubjectIcon(subject.id);
             const catalogCode = getSubjectCatalogCode(subject.id);
             const plateNum = String(indexOffset + idx + 1).padStart(2, '0');
-            const readingMins = subject.conceptSummary?.readingTimeMinutes ?? 12;
-            const masteredCount = subject.provisions.filter((p) =>
-              masteredSet.has(p.id),
+            const readingMins = subject.readingTimeMinutes;
+            const masteredCount = subject.provisionIds.filter((id) =>
+              masteredSet.has(id),
             ).length;
-            const totalCount = subject.provisions.length;
+            const totalCount = subject.provisionIds.length;
             const percent =
               totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
-            const dueCount = subject.flashcards.filter((card) =>
-              isCardDue(studyState.cardProgress[card.id], now),
+            const dueCount = subject.flashcardIds.filter((cardId) =>
+              isCardDue(studyState.cardProgress[cardId], now),
             ).length;
-            const po82Count = subject.po82Guide?.hotTopics.length ?? 0;
-            const hotPreview = (subject.po82Guide?.hotTopics ?? []).slice(0, 2);
+            const po82Count = subject.po82Count;
+            const hotPreview = subject.hotTopicPreviews;
 
             if (isLeadFeature) {
               return (
@@ -324,19 +336,19 @@ export function DashboardView({
                         <div>
                           <dt className="text-[11px] text-[var(--text-muted)]">{terms.statuteTabLabel}</dt>
                           <dd className="tnum font-mono text-base font-bold text-[var(--text-primary)]">
-                            {subject.provisions.length}
+                            {subject.provisionIds.length}
                           </dd>
                         </div>
                         <div>
                           <dt className="text-[11px] text-[var(--text-muted)]">Flashcard</dt>
                           <dd className="tnum font-mono text-base font-bold text-[var(--text-primary)]">
-                            {subject.flashcards.length}
+                            {subject.flashcardIds.length}
                           </dd>
                         </div>
                         <div>
                           <dt className="text-[11px] text-[var(--text-muted)]">โจทย์ซ้อม</dt>
                           <dd className="tnum font-mono text-base font-bold text-[var(--text-primary)]">
-                            {subject.questions.length}
+                            {subject.questionCount}
                           </dd>
                         </div>
                       </dl>
@@ -486,19 +498,19 @@ export function DashboardView({
                           {terms.statuteShortLabel}
                         </dt>
                         <dd className="tnum font-mono text-sm font-bold text-[var(--text-primary)] mt-0.5">
-                          {subject.provisions.length}
+                          {subject.provisionIds.length}
                         </dd>
                       </div>
                       <div className="px-1">
                         <dt className="text-[11px] font-medium text-[var(--text-muted)]">การ์ด</dt>
                         <dd className="tnum font-mono text-sm font-bold text-[var(--text-primary)] mt-0.5">
-                          {subject.flashcards.length}
+                          {subject.flashcardIds.length}
                         </dd>
                       </div>
                       <div className="px-1">
                         <dt className="text-[11px] font-medium text-[var(--text-muted)]">โจทย์</dt>
                         <dd className="tnum font-mono text-sm font-bold text-[var(--text-primary)] mt-0.5">
-                          {subject.questions.length}
+                          {subject.questionCount}
                         </dd>
                       </div>
                     </dl>
@@ -632,7 +644,7 @@ export function DashboardView({
                 className="tnum inline-flex items-center gap-2 px-5 py-2.5 bg-[#94232A] hover:bg-[#7A1C22] text-[#FAF6EC] border border-[#DFBA64]/70 text-sm font-bold shadow-[2px_2px_0_rgba(0,0,0,0.28)] transition-colors cursor-pointer"
               >
                 <Flame className="w-4 h-4 text-[#F3D382]" />
-                <span>ท่องมาตราออกสอบแน่ๆ ({MUST_MEMORIZE_STATUTES.length})</span>
+                <span>ท่องมาตราออกสอบแน่ๆ ({MUST_MEMORIZE_COUNT})</span>
               </button>
             </div>
 

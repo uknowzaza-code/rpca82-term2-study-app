@@ -11,6 +11,7 @@ import {
   Compass,
   FileText,
   Flame,
+  GitBranch,
   Layers,
   ListChecks,
   Sparkles,
@@ -25,13 +26,16 @@ import type {
 } from '../types/study';
 import { normalizeThaiLegalText } from '../utils/thaiText';
 import { RubberTabs } from './MotionPrimitives';
+import { SubjectMindMap } from './SubjectMindMap';
 import { TtsPlayerBar } from './TtsPlayerBar';
 import { getSubjectTerminology, type SubjectTabId } from './subjectTheme';
 
 interface SummaryStudioProps {
   subject: SubjectData;
   selectedItemId?: string;
+  masteredIds?: string[];
   topicConfidence?: Record<string, TopicConfidence>;
+  onToggleMastered?: (id: string) => void;
   onSetTopicConfidence?: (sectionId: string, level: TopicConfidence) => void;
   onJumpToTab: (tab: SubjectTabId, itemId?: string) => void;
 }
@@ -61,7 +65,7 @@ const CONFIDENCE_LEVELS: Array<{
   },
 ];
 
-type SummaryMode = 'concept' | 'po82';
+type SummaryMode = 'concept' | 'mindmap' | 'po82';
 type Po82FreqFilter = 'all' | 'high' | 'medium';
 
 const FORMAT_LABELS: Record<Po82HotTopic['examFormat'], string> = {
@@ -125,7 +129,9 @@ function findMatchingProvision(
 export function SummaryStudio({
   subject,
   selectedItemId,
+  masteredIds = [],
   topicConfidence = {},
+  onToggleMastered,
   onSetTopicConfidence,
   onJumpToTab,
 }: SummaryStudioProps) {
@@ -161,7 +167,11 @@ export function SummaryStudio({
   }, [selectedItemId, po82]);
 
   const [mode, setMode] = useState<SummaryMode>(() =>
-    isPo82Target ? 'po82' : 'concept',
+    selectedItemId === 'mindmap'
+      ? 'mindmap'
+      : isPo82Target
+        ? 'po82'
+        : 'concept',
   );
   const [freqFilter, setFreqFilter] = useState<Po82FreqFilter>('all');
   const [checkedIndices, setCheckedIndices] = useState<number[]>(() =>
@@ -174,7 +184,9 @@ export function SummaryStudio({
   }, [subject.id]);
 
   useEffect(() => {
-    if (isPo82Target) {
+    if (selectedItemId === 'mindmap') {
+      setMode('mindmap');
+    } else if (isPo82Target) {
       setMode('po82');
     } else if (
       selectedItemId &&
@@ -227,13 +239,19 @@ export function SummaryStudio({
         count: concept?.sections.length,
       },
       {
+        id: 'mindmap' as const,
+        label: 'แผนผัง Mind Map',
+        icon: GitBranch,
+        count: subject.provisions.length,
+      },
+      {
         id: 'po82' as const,
         label: 'เจาะโผข้อสอบ 82',
         icon: Target,
         count: po82?.hotTopics.length,
       },
     ],
-    [concept?.sections.length, po82?.hotTopics.length],
+    [concept?.sections.length, subject.provisions.length, po82?.hotTopics.length],
   );
 
   const totalChecklist = concept?.quickChecklist.length ?? 0;
@@ -280,6 +298,16 @@ export function SummaryStudio({
           </button>
         </div>
       </div>
+
+      {/* MODE 2: INTERACTIVE MIND MAP */}
+      {mode === 'mindmap' && (
+        <SubjectMindMap
+          subject={subject}
+          masteredIds={masteredIds}
+          onToggleMastered={onToggleMastered}
+          onJumpToTab={onJumpToTab}
+        />
+      )}
 
       {/* MODE 1: CONCEPT SUMMARY */}
       {mode === 'concept' && (

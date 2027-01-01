@@ -273,7 +273,9 @@ export function SubjectWorkspace({
         <SummaryStudio
           subject={subject}
           selectedItemId={selectedItemId}
+          masteredIds={studyState.masteredIds}
           topicConfidence={studyState.topicConfidence}
+          onToggleMastered={onToggleMastered}
           onSetTopicConfidence={onSetTopicConfidence}
           onJumpToTab={onChangeTab}
         />

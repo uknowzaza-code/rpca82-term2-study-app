@@ -296,6 +296,10 @@ function normalizeStudyState(raw: unknown): UserStudyState {
     return createDefaultStudyState();
   }
   const lastVisited = toLastVisited(raw.lastVisited);
+  const updatedAt =
+    typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)
+      ? raw.updatedAt
+      : undefined;
   return {
     masteredIds: toStringArray(raw.masteredIds),
     starredIds: toStringArray(raw.starredIds),
@@ -308,6 +312,7 @@ function normalizeStudyState(raw: unknown): UserStudyState {
     examDates: toExamDatesRecord(raw.examDates),
     mockExamHistory: toMockExamHistory(raw.mockExamHistory),
     ...(lastVisited ? { lastVisited } : {}),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
   };
 }
 

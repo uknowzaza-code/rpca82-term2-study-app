@@ -11,20 +11,23 @@ import {
   Timer,
   X,
 } from 'lucide-react';
-import { MUST_MEMORIZE_STATUTES } from '../data/mustMemorize';
+import { MUST_MEMORIZE_COUNT, type SubjectCatalogMeta } from '../data/subjectCatalog';
+import type { CloudSyncStatus } from '../hooks/useCloudSync';
 import type { ThemeMode } from '../hooks/useTheme';
-import type { SubjectData, SubjectId, UserStudyState } from '../types/study';
+import type { SubjectId, UserStudyState } from '../types/study';
+import type { GlobalViewId } from '../utils/router';
 import { isCardDue } from '../utils/spacedRepetition';
 import { FocusToggle, RpcaSealMark, ThemeToggle } from './MotionPrimitives';
 import { getSubjectCatalogCode } from './subjectTheme';
 
 interface LayoutProps {
-  lawSubjects: SubjectData[];
-  theorySubjects: SubjectData[];
-  globalView: 'dashboard' | 'exam-hub' | 'po82-hub' | 'must-memorize' | 'exam-toolkit';
+  lawSubjects: SubjectCatalogMeta[];
+  theorySubjects: SubjectCatalogMeta[];
+  globalView: GlobalViewId;
   selectedSubjectId: SubjectId | null;
   studyState: UserStudyState;
   hasGeminiKey: boolean;
+  cloudSyncStatus?: CloudSyncStatus;
   theme: ThemeMode;
   isFocusMode: boolean;
   fullBleed?: boolean;
@@ -41,17 +44,17 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-function computeSubjectMastery(subject: SubjectData, masteredIds: Set<string>) {
-  const total = subject.provisions.length;
-  const mastered = subject.provisions.filter((p) => masteredIds.has(p.id)).length;
+function computeSubjectMastery(subject: SubjectCatalogMeta, masteredIds: Set<string>) {
+  const total = subject.provisionIds.length;
+  const mastered = subject.provisionIds.filter((id) => masteredIds.has(id)).length;
   const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
   return { mastered, total, percent };
 }
 
-function countDueCards(subject: SubjectData, studyState: UserStudyState): number {
+function countDueCards(subject: SubjectCatalogMeta, studyState: UserStudyState): number {
   const now = Date.now();
-  return subject.flashcards.filter((card) =>
-    isCardDue(studyState.cardProgress[card.id], now),
+  return subject.flashcardIds.filter((cardId) =>
+    isCardDue(studyState.cardProgress[cardId], now),
   ).length;
 }
 
@@ -62,6 +65,7 @@ export function Layout({
   selectedSubjectId,
   studyState,
   hasGeminiKey,
+  cloudSyncStatus,
   theme,
   isFocusMode,
   fullBleed = false,
@@ -117,7 +121,7 @@ export function Layout({
   const renderDrawerGroup = (
     partLabel: string,
     title: string,
-    subjects: SubjectData[],
+    subjects: SubjectCatalogMeta[],
   ) => (
     <div className="space-y-1.5">
       <div className="px-2 pt-2 pb-1.5 border-b border-[var(--border-medium)] flex items-baseline justify-between gap-2">
@@ -234,7 +238,7 @@ export function Layout({
               </div>
             </button>
 
-            {activeSubject && (
+            {activeSubject && isFocusMode && (
               <div className="hidden md:flex items-center gap-2 pl-3 border-l border-[var(--border-subtle)] whitespace-nowrap">
                 <span className="font-mono text-xs font-bold text-[var(--accent-brass-text)]">
                   {getSubjectCatalogCode(activeSubject.id)}
@@ -303,7 +307,7 @@ export function Layout({
               >
                 <span>มาตราออกสอบแน่ๆ</span>
                 <span className="tnum font-mono text-[11px] font-bold px-1.5 py-0.25 bg-[var(--accent-crimson-subtle)] text-[var(--accent-crimson-text)] border border-[var(--accent-crimson)]/45">
-                  {MUST_MEMORIZE_STATUTES.length}
+                  {MUST_MEMORIZE_COUNT}
                 </span>
               </button>
 
@@ -380,7 +384,7 @@ export function Layout({
               title="ตั้งค่าและสำรองข้อมูล"
             >
               <Settings className="w-4 h-4" />
-              {hasGeminiKey && (
+              {(hasGeminiKey || cloudSyncStatus === 'synced') && (
                 <span
                   aria-hidden="true"
                   className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500"

@@ -8,8 +8,9 @@ import {
   Target,
   X,
 } from 'lucide-react';
-import { searchAllContent } from '../data/index';
-import type { GlobalSearchResult, SubjectId } from '../types/study';
+import { loadAllSubjects } from '../data/subjectCatalog';
+import type { GlobalSearchResult, SubjectData, SubjectId } from '../types/study';
+import { searchSubjectsContent } from '../utils/searchContent';
 import type { SubjectTabId } from './subjectTheme';
 
 interface SearchModalProps {
@@ -68,7 +69,23 @@ export function SearchModal({
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState<FilterKind>('all');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [loadedSubjects, setLoadedSubjects] = useState<SubjectData[] | null>(
+    null,
+  );
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isOpen && !loadedSubjects) {
+      let active = true;
+      void loadAllSubjects().then((subjects) => {
+        if (active) setLoadedSubjects(subjects);
+      });
+      return () => {
+        active = false;
+      };
+    }
+    return undefined;
+  }, [isOpen, loadedSubjects]);
 
   useEffect(() => {
     if (isOpen) {
@@ -83,11 +100,11 @@ export function SearchModal({
 
   const rawResults = useMemo(() => {
     const trimmed = query.trim();
-    if (!trimmed) {
+    if (!trimmed || !loadedSubjects) {
       return [];
     }
-    return searchAllContent(trimmed);
-  }, [query]);
+    return searchSubjectsContent(loadedSubjects, trimmed);
+  }, [query, loadedSubjects]);
 
   const results = useMemo(() => {
     if (kindFilter === 'all') {

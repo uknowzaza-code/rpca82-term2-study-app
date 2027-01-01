@@ -2,17 +2,23 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import {
   AlertTriangle,
   Check,
+  Cloud,
+  CloudOff,
   Copy,
   Download,
   Eye,
   EyeOff,
   KeyRound,
+  LogIn,
+  LogOut,
   Moon,
+  RefreshCw,
   RotateCcw,
   Sun,
   Upload,
   X,
 } from 'lucide-react';
+import type { CloudSyncController } from '../hooks/useCloudSync';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { UserStudyState } from '../types/study';
 import {
@@ -26,6 +32,7 @@ interface SettingsModalProps {
   isOpen: boolean;
   geminiApiKey: string;
   theme: ThemeMode;
+  cloudSync: CloudSyncController;
   onChangeTheme: (theme: ThemeMode) => void;
   onClose: () => void;
   onChangeApiKey: (key: string) => void;
@@ -36,6 +43,7 @@ export function SettingsModal({
   isOpen,
   geminiApiKey,
   theme,
+  cloudSync,
   onChangeTheme,
   onClose,
   onChangeApiKey,
@@ -81,11 +89,14 @@ export function SettingsModal({
     const trimmed = apiKeyInput.trim();
     saveGeminiApiKey(trimmed);
     onChangeApiKey(trimmed);
+    void cloudSync.pushGeminiKey(trimmed);
     setKeySavedBanner(true);
     setStatusMessage({
       type: 'success',
       text: trimmed
-        ? 'บันทึก Gemini API Key ใน localStorage ของเบราว์เซอร์แล้ว'
+        ? cloudSync.user
+          ? 'บันทึก Gemini API Key ในเครื่องและซิงก์ไปยังคลาวด์ส่วนตัวของคุณแล้ว'
+          : 'บันทึก Gemini API Key ใน localStorage ของเบราว์เซอร์แล้ว'
         : 'ลบ Gemini API Key ออกจากเบราว์เซอร์แล้ว',
     });
   };
@@ -208,6 +219,99 @@ export function SettingsModal({
               {statusMessage.text}
             </div>
           )}
+
+          {/* Cloud Sync Section (Firebase Auth + Firestore Free Tier) */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                {cloudSync.status === 'offline' ||
+                cloudSync.status === 'unavailable' ? (
+                  <CloudOff className="w-4 h-4 text-[var(--text-muted)]" />
+                ) : (
+                  <Cloud className="w-4 h-4 text-[var(--signal-primary)]" />
+                )}
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  ซิงก์ข้ามอุปกรณ์ (Firebase Cloud Sync)
+                </h3>
+              </div>
+              <span className="font-mono text-[10px] font-bold px-2 py-0.5 border border-[var(--border-medium)] bg-[var(--bg-tray)] text-[var(--text-secondary)]">
+                {cloudSync.status === 'synced'
+                  ? 'SYNCED'
+                  : cloudSync.status === 'syncing'
+                    ? 'SYNCING...'
+                    : cloudSync.status === 'offline'
+                      ? 'OFFLINE'
+                      : cloudSync.status === 'unavailable'
+                        ? 'LOCAL ONLY'
+                        : cloudSync.status === 'error'
+                          ? 'SETUP NEEDED'
+                          : 'READY'}
+              </span>
+            </div>
+
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              ลงชื่อเข้าใช้ด้วยบัญชี Google ส่วนตัวเพื่อซิงก์ความคืบหน้า Flashcard โน้ต วันสอบ ประวัติจำลองสอบ และ Gemini API Key อัตโนมัติระหว่างมือถือ แท็บเล็ต และคอมพิวเตอร์ (Smart Merge ไม่ทับข้อมูลออฟไลน์)
+            </p>
+
+            {cloudSync.errorMessage && (
+              <div className="p-2.5 rounded-[var(--r-tile)] bg-amber-500/12 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                {cloudSync.errorMessage}
+              </div>
+            )}
+
+            {cloudSync.user ? (
+              <div className="p-3 rounded-[var(--r-tile)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--text-primary)] truncate">
+                    {cloudSync.user.displayName ?? cloudSync.user.email}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-muted)] truncate">
+                    {cloudSync.user.email}
+                    {cloudSync.lastSyncedAt
+                      ? ` · ซิงก์ล่าสุด ${new Date(cloudSync.lastSyncedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`
+                      : ''}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void cloudSync.syncNow()}
+                    disabled={cloudSync.status === 'syncing'}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--r-sm)] bg-[var(--signal-subtle)] text-[var(--signal-text)] border border-[var(--border-medium)] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${cloudSync.status === 'syncing' ? 'animate-spin' : ''}`}
+                    />
+                    <span>ซิงก์เดี๋ยวนี้</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void cloudSync.signOut()}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--r-sm)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-medium)] text-xs font-medium cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>ออก</span>
+                  </button>
+                </div>
+              </div>
+            ) : cloudSync.status === 'unavailable' ? (
+              <div className="p-3 rounded-[var(--r-tile)] bg-[var(--bg-tray)] border border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
+                โฮสต์นี้กำลังทำงานในโหมด Local-First ออฟไลน์ เปิดใช้งานผ่าน Firebase Hosting (rpca82-study-hub-53b77.web.app) เพื่อซิงก์คลาวด์อัตโนมัติ
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void cloudSync.signIn()}
+                disabled={cloudSync.status === 'syncing'}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--r-tile)] bg-[var(--signal-primary)] hover:bg-[var(--signal-hover)] text-[var(--text-inverse)] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>ลงชื่อเข้าใช้ด้วย Google เพื่อซิงก์ข้ามเครื่อง</span>
+              </button>
+            )}
+          </section>
+
+          <hr className="border-[var(--border-subtle)]" />
 
           {/* Theme Appearance Section (Light / Dark Mode) */}
           <section className="space-y-3">

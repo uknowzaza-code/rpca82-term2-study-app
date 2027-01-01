@@ -1,45 +1,95 @@
-import { useCallback, useEffect, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { DashboardView } from './components/DashboardView';
-import { ExamHubView } from './components/ExamHubView';
-import { ExamToolkitView } from './components/ExamToolkitView';
 import { Layout } from './components/Layout';
-import { MustMemorizeView } from './components/MustMemorizeView';
-import { Po82HubView } from './components/Po82HubView';
-import { SearchModal } from './components/SearchModal';
-import { SettingsModal } from './components/SettingsModal';
-import { SubjectWorkspace } from './components/SubjectWorkspace';
 import type { SubjectTabId } from './components/subjectTheme';
 import {
-  ALL_SUBJECTS,
-  LAW_SUBJECTS,
-  THEORY_SUBJECTS,
-  getSubjectById,
-} from './data/index';
+  LAW_CATALOG,
+  THEORY_CATALOG,
+  loadAllSubjects,
+  loadSubjectById,
+} from './data/subjectCatalog';
+import { useCloudSync } from './hooks/useCloudSync';
 import { useFocusMode } from './hooks/useFocusMode';
 import { useTheme } from './hooks/useTheme';
 import type {
   CardProgress,
   MockExamRecord,
+  SubjectData,
   SubjectId,
   TopicConfidence,
   UserStudyState,
 } from './types/study';
+import {
+  buildRoutePath,
+  parseRoute,
+  type AppRoute,
+  type GlobalViewId,
+} from './utils/router';
 import {
   loadGeminiApiKey,
   loadStudyState,
   saveStudyState,
 } from './utils/storage';
 
-export default function App() {
-  const [globalView, setGlobalView] = useState<
-    'dashboard' | 'exam-hub' | 'po82-hub' | 'must-memorize' | 'exam-toolkit'
-  >('dashboard');
-  const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId | null>(
-    null,
+const ExamHubView = lazy(() =>
+  import('./components/ExamHubView').then((m) => ({ default: m.ExamHubView })),
+);
+const ExamToolkitView = lazy(() =>
+  import('./components/ExamToolkitView').then((m) => ({
+    default: m.ExamToolkitView,
+  })),
+);
+const MustMemorizeView = lazy(() =>
+  import('./components/MustMemorizeView').then((m) => ({
+    default: m.MustMemorizeView,
+  })),
+);
+const Po82HubView = lazy(() =>
+  import('./components/Po82HubView').then((m) => ({ default: m.Po82HubView })),
+);
+const SubjectWorkspace = lazy(() =>
+  import('./components/SubjectWorkspace').then((m) => ({
+    default: m.SubjectWorkspace,
+  })),
+);
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal })),
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({
+    default: m.SettingsModal,
+  })),
+);
+
+function ViewLoadingFallback({ label = 'กำลังโหลดเนื้อหา...' }: { label?: string }) {
+  return (
+    <div className="surface-card p-10 text-center space-y-2">
+      <div className="font-editorial text-lg font-bold text-[var(--text-primary)]">
+        {label}
+      </div>
+      <div className="font-mono text-xs text-[var(--text-muted)]">
+        RPCA LXXXII · LEGAL CODEX
+      </div>
+    </div>
   );
-  const [activeTab, setActiveTab] = useState<SubjectTabId>('summary');
-  const [selectedItemId, setSelectedItemId] = useState<string | undefined>(
-    undefined,
+}
+
+export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== 'undefined'
+      ? parseRoute(window.location.pathname)
+      : { kind: 'global', view: 'dashboard' },
+  );
+  const [loadedSubject, setLoadedSubject] = useState<SubjectData | null>(null);
+  const [allSubjectsCache, setAllSubjectsCache] = useState<SubjectData[] | null>(
+    null,
   );
   const [studyState, setStudyState] = useState<UserStudyState>(() =>
     loadStudyState(),
@@ -55,16 +105,94 @@ export default function App() {
     isModalOpen: searchOpen || settingsOpen,
   });
 
+  const navigate = useCallback((nextRoute: AppRoute, replace = false) => {
+    setRoute(nextRoute);
+    if (typeof window !== 'undefined' && window.history) {
+      const nextPath = buildRoutePath(nextRoute);
+      if (window.location.pathname !== nextPath) {
+        if (replace) {
+          window.history.replaceState(null, '', nextPath);
+        } else {
+          window.history.pushState(null, '', nextPath);
+        }
+      }
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, []);
+
+  // Sync browser Back/Forward buttons with AppRoute
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(parseRoute(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const selectedSubjectId: SubjectId | null =
+    route.kind === 'subject' ? route.subjectId : null;
+  const activeTab: SubjectTabId =
+    route.kind === 'subject' ? route.tab : 'summary';
+  const selectedItemId: string | undefined =
+    route.kind === 'subject' ? route.itemId : undefined;
+  const globalView: GlobalViewId =
+    route.kind === 'global' ? route.view : 'dashboard';
+
+  // Dynamically load active subject chunk on demand
+  useEffect(() => {
+    if (!selectedSubjectId) {
+      setLoadedSubject(null);
+      return;
+    }
+    let active = true;
+    void loadSubjectById(selectedSubjectId).then((data) => {
+      if (active) setLoadedSubject(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedSubjectId]);
+
+  // Dynamically load all subjects only when entering cross-subject views
+  const needsAllSubjects =
+    route.kind === 'global' &&
+    (route.view === 'exam-hub' ||
+      route.view === 'po82-hub' ||
+      route.view === 'exam-toolkit');
+
+  useEffect(() => {
+    if (!needsAllSubjects || allSubjectsCache) return;
+    let active = true;
+    void loadAllSubjects().then((subjects) => {
+      if (active) setAllSubjectsCache(subjects);
+    });
+    return () => {
+      active = false;
+    };
+  }, [needsAllSubjects, allSubjectsCache]);
+
   const updateStudyState = useCallback(
     (updater: (prev: UserStudyState) => UserStudyState) => {
       setStudyState((prev) => {
-        const next = updater(prev);
+        const next: UserStudyState = {
+          ...updater(prev),
+          updatedAt: Date.now(),
+        };
         saveStudyState(next);
         return next;
       });
     },
     [],
   );
+
+  const cloudSync = useCloudSync({
+    studyState,
+    geminiApiKey,
+    onMergedStudyState: setStudyState,
+    onSyncedGeminiKey: setGeminiApiKey,
+  });
 
   // Global Ctrl+K / Cmd+K shortcut
   useEffect(() => {
@@ -80,34 +208,24 @@ export default function App() {
   }, []);
 
   const handleSelectDashboard = useCallback(() => {
-    setSelectedSubjectId(null);
-    setSelectedItemId(undefined);
-    setGlobalView('dashboard');
-  }, []);
+    navigate({ kind: 'global', view: 'dashboard' });
+  }, [navigate]);
 
   const handleSelectExamHub = useCallback(() => {
-    setSelectedSubjectId(null);
-    setSelectedItemId(undefined);
-    setGlobalView('exam-hub');
-  }, []);
+    navigate({ kind: 'global', view: 'exam-hub' });
+  }, [navigate]);
 
   const handleSelectPo82Hub = useCallback(() => {
-    setSelectedSubjectId(null);
-    setSelectedItemId(undefined);
-    setGlobalView('po82-hub');
-  }, []);
+    navigate({ kind: 'global', view: 'po82-hub' });
+  }, [navigate]);
 
   const handleSelectMustMemorize = useCallback(() => {
-    setSelectedSubjectId(null);
-    setSelectedItemId(undefined);
-    setGlobalView('must-memorize');
-  }, []);
+    navigate({ kind: 'global', view: 'must-memorize' });
+  }, [navigate]);
 
   const handleSelectExamToolkit = useCallback(() => {
-    setSelectedSubjectId(null);
-    setSelectedItemId(undefined);
-    setGlobalView('exam-toolkit');
-  }, []);
+    navigate({ kind: 'global', view: 'exam-toolkit' });
+  }, [navigate]);
 
   const handleSelectSubject = useCallback(
     (
@@ -115,9 +233,12 @@ export default function App() {
       initialTab: SubjectTabId = 'summary',
       itemId?: string,
     ) => {
-      setSelectedSubjectId(subjectId);
-      setActiveTab(initialTab);
-      setSelectedItemId(itemId);
+      navigate({
+        kind: 'subject',
+        subjectId,
+        tab: initialTab,
+        ...(itemId ? { itemId } : {}),
+      });
       updateStudyState((prev) => ({
         ...prev,
         lastVisited: {
@@ -127,25 +248,28 @@ export default function App() {
         },
       }));
     },
-    [updateStudyState],
+    [navigate, updateStudyState],
   );
 
   const handleChangeTab = useCallback(
     (tab: SubjectTabId, itemId?: string) => {
-      setActiveTab(tab);
-      setSelectedItemId(itemId);
-      if (selectedSubjectId) {
-        updateStudyState((prev) => ({
-          ...prev,
-          lastVisited: {
-            subjectId: selectedSubjectId,
-            tab,
-            updatedAt: Date.now(),
-          },
-        }));
-      }
+      if (!selectedSubjectId) return;
+      navigate({
+        kind: 'subject',
+        subjectId: selectedSubjectId,
+        tab,
+        ...(itemId ? { itemId } : {}),
+      });
+      updateStudyState((prev) => ({
+        ...prev,
+        lastVisited: {
+          subjectId: selectedSubjectId,
+          tab,
+          updatedAt: Date.now(),
+        },
+      }));
     },
-    [selectedSubjectId, updateStudyState],
+    [navigate, selectedSubjectId, updateStudyState],
   );
 
   const handleToggleMastered = useCallback(
@@ -311,23 +435,28 @@ export default function App() {
     [updateStudyState],
   );
 
-  const selectedSubject = selectedSubjectId
-    ? (getSubjectById(selectedSubjectId) ??
-      ALL_SUBJECTS.find((s) => s.id === selectedSubjectId))
-    : undefined;
+  const loadedLawSubjects = useMemo(
+    () => (allSubjectsCache ?? []).filter((s) => s.group === 'law'),
+    [allSubjectsCache],
+  );
+  const loadedTheorySubjects = useMemo(
+    () => (allSubjectsCache ?? []).filter((s) => s.group === 'theory'),
+    [allSubjectsCache],
+  );
 
   return (
     <>
       <Layout
-        lawSubjects={LAW_SUBJECTS}
-        theorySubjects={THEORY_SUBJECTS}
+        lawSubjects={LAW_CATALOG}
+        theorySubjects={THEORY_CATALOG}
         globalView={globalView}
         selectedSubjectId={selectedSubjectId}
         studyState={studyState}
         hasGeminiKey={Boolean(geminiApiKey.trim())}
+        cloudSyncStatus={cloudSync.status}
         theme={theme}
         isFocusMode={isFocusMode}
-        fullBleed={!selectedSubject && globalView === 'dashboard'}
+        fullBleed={!selectedSubjectId && globalView === 'dashboard'}
         onToggleTheme={toggleTheme}
         onToggleFocusMode={toggleFocusMode}
         onSelectDashboard={handleSelectDashboard}
@@ -339,70 +468,96 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
       >
-        {selectedSubject ? (
-          <SubjectWorkspace
-            subject={selectedSubject}
-            activeTab={activeTab}
-            selectedItemId={selectedItemId}
-            studyState={studyState}
-            geminiApiKey={geminiApiKey}
-            isModalOpen={searchOpen || settingsOpen}
-            onBackDashboard={handleSelectDashboard}
-            onChangeTab={handleChangeTab}
-            onToggleMastered={handleToggleMastered}
-            onToggleStarred={handleToggleStarred}
-            onSaveNote={handleSaveNote}
-            onAddCustomHighlight={handleAddCustomHighlight}
-            onRemoveCustomHighlight={handleRemoveCustomHighlight}
-            onSaveCardProgress={handleSaveCardProgress}
-            onSaveQuizScore={handleSaveQuizScore}
-            onSetTopicConfidence={handleSetTopicConfidence}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
+        {selectedSubjectId ? (
+          loadedSubject && loadedSubject.id === selectedSubjectId ? (
+            <Suspense fallback={<ViewLoadingFallback label="กำลังเปิดห้องเรียนรายวิชา..." />}>
+              <SubjectWorkspace
+                subject={loadedSubject}
+                activeTab={activeTab}
+                selectedItemId={selectedItemId}
+                studyState={studyState}
+                geminiApiKey={geminiApiKey}
+                isModalOpen={searchOpen || settingsOpen}
+                onBackDashboard={handleSelectDashboard}
+                onChangeTab={handleChangeTab}
+                onToggleMastered={handleToggleMastered}
+                onToggleStarred={handleToggleStarred}
+                onSaveNote={handleSaveNote}
+                onAddCustomHighlight={handleAddCustomHighlight}
+                onRemoveCustomHighlight={handleRemoveCustomHighlight}
+                onSaveCardProgress={handleSaveCardProgress}
+                onSaveQuizScore={handleSaveQuizScore}
+                onSetTopicConfidence={handleSetTopicConfidence}
+                onOpenSettings={() => setSettingsOpen(true)}
+              />
+            </Suspense>
+          ) : (
+            <ViewLoadingFallback label="กำลังโหลดข้อมูลรายวิชา..." />
+          )
         ) : globalView === 'exam-hub' ? (
-          <ExamHubView
-            allSubjects={ALL_SUBJECTS}
-            studyState={studyState}
-            isModalOpen={searchOpen || settingsOpen}
-            onSaveCardProgress={handleSaveCardProgress}
-            onSaveQuizScore={handleSaveQuizScore}
-            onSetExamDate={handleSetExamDate}
-            onSaveMockExam={handleSaveMockExam}
-            onSelectSubject={(id, tab, itemId) =>
-              handleSelectSubject(id, tab ?? 'summary', itemId)
-            }
-          />
+          allSubjectsCache ? (
+            <Suspense fallback={<ViewLoadingFallback label="กำลังเปิดศูนย์ฝึกสอบ..." />}>
+              <ExamHubView
+                allSubjects={allSubjectsCache}
+                studyState={studyState}
+                isModalOpen={searchOpen || settingsOpen}
+                onSaveCardProgress={handleSaveCardProgress}
+                onSaveQuizScore={handleSaveQuizScore}
+                onSetExamDate={handleSetExamDate}
+                onSaveMockExam={handleSaveMockExam}
+                onSelectSubject={(id, tab, itemId) =>
+                  handleSelectSubject(id, tab ?? 'summary', itemId)
+                }
+              />
+            </Suspense>
+          ) : (
+            <ViewLoadingFallback label="กำลังเตรียมคลังข้อสอบและการ์ด 11 วิชา..." />
+          )
         ) : globalView === 'exam-toolkit' ? (
-          <ExamToolkitView
-            allSubjects={ALL_SUBJECTS}
-            studyState={studyState}
-            onToggleChecklistItem={handleToggleChecklistItem}
-            onSetTopicConfidence={handleSetTopicConfidence}
-            onSelectSubject={(id, tab) =>
-              handleSelectSubject(id, tab ?? 'summary')
-            }
-          />
+          allSubjectsCache ? (
+            <Suspense fallback={<ViewLoadingFallback label="กำลังเปิดคู่มือทำข้อสอบ..." />}>
+              <ExamToolkitView
+                allSubjects={allSubjectsCache}
+                studyState={studyState}
+                onToggleChecklistItem={handleToggleChecklistItem}
+                onSetTopicConfidence={handleSetTopicConfidence}
+                onSelectSubject={(id, tab) =>
+                  handleSelectSubject(id, tab ?? 'summary')
+                }
+              />
+            </Suspense>
+          ) : (
+            <ViewLoadingFallback label="กำลังโหลดคู่มือทำข้อสอบ..." />
+          )
         ) : globalView === 'must-memorize' ? (
-          <MustMemorizeView
-            studyState={studyState}
-            onToggleMastered={handleToggleMastered}
-            onSelectSubject={(id, tab) =>
-              handleSelectSubject(id, tab ?? 'summary')
-            }
-          />
+          <Suspense fallback={<ViewLoadingFallback label="กำลังเปิดชุดท่อง 32 มาตราแน่ๆ..." />}>
+            <MustMemorizeView
+              studyState={studyState}
+              onToggleMastered={handleToggleMastered}
+              onSelectSubject={(id, tab) =>
+                handleSelectSubject(id, tab ?? 'summary')
+              }
+            />
+          </Suspense>
         ) : globalView === 'po82-hub' ? (
-          <Po82HubView
-            lawSubjects={LAW_SUBJECTS}
-            theorySubjects={THEORY_SUBJECTS}
-            studyState={studyState}
-            onSelectSubject={(id, tab, itemId) =>
-              handleSelectSubject(id, tab ?? 'summary', itemId)
-            }
-          />
+          allSubjectsCache ? (
+            <Suspense fallback={<ViewLoadingFallback label="กำลังเปิดคลังสรุปและโผข้อสอบ 82..." />}>
+              <Po82HubView
+                lawSubjects={loadedLawSubjects}
+                theorySubjects={loadedTheorySubjects}
+                studyState={studyState}
+                onSelectSubject={(id, tab, itemId) =>
+                  handleSelectSubject(id, tab ?? 'summary', itemId)
+                }
+              />
+            </Suspense>
+          ) : (
+            <ViewLoadingFallback label="กำลังโหลดคลังโผ 82 ทั้ง 11 วิชา..." />
+          )
         ) : (
           <DashboardView
-            lawSubjects={LAW_SUBJECTS}
-            theorySubjects={THEORY_SUBJECTS}
+            lawSubjects={LAW_CATALOG}
+            theorySubjects={THEORY_CATALOG}
             studyState={studyState}
             onSelectSubject={(id, tab, itemId) =>
               handleSelectSubject(id, tab ?? 'summary', itemId)
@@ -416,26 +571,39 @@ export default function App() {
         )}
       </Layout>
 
-      <SearchModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSelectResult={(subjectId, tab, itemId) =>
-          handleSelectSubject(subjectId, tab, itemId)
-        }
-      />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSelectResult={(subjectId, tab, itemId) =>
+              handleSelectSubject(subjectId, tab, itemId)
+            }
+          />
+        </Suspense>
+      )}
 
-      <SettingsModal
-        isOpen={settingsOpen}
-        geminiApiKey={geminiApiKey}
-        theme={theme}
-        onChangeTheme={setTheme}
-        onClose={() => setSettingsOpen(false)}
-        onChangeApiKey={setGeminiApiKey}
-        onReplaceStudyState={(nextState) => {
-          setStudyState(nextState);
-          saveStudyState(nextState);
-        }}
-      />
+      {settingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            isOpen={settingsOpen}
+            geminiApiKey={geminiApiKey}
+            theme={theme}
+            cloudSync={cloudSync}
+            onChangeTheme={setTheme}
+            onClose={() => setSettingsOpen(false)}
+            onChangeApiKey={setGeminiApiKey}
+            onReplaceStudyState={(nextState) => {
+              const stamped: UserStudyState = {
+                ...nextState,
+                updatedAt: Date.now(),
+              };
+              setStudyState(stamped);
+              saveStudyState(stamped);
+            }}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -249,4 +249,5 @@ export interface UserStudyState {
   lastVisited?: LastVisitedLocation;
   examDates?: Partial<Record<SubjectId, string>>;
   mockExamHistory?: MockExamRecord[];
+  updatedAt?: number;
 }
